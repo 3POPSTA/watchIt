@@ -64,7 +64,6 @@ import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -121,6 +120,7 @@ import com.popsta.watchit.presentation.components.SkeletonBox
 import com.popsta.watchit.presentation.components.TitlePreview
 import com.popsta.watchit.presentation.components.TitlePreviews
 import com.popsta.watchit.presentation.components.bottomContentPadding
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.byWidth
 import com.popsta.watchit.presentation.components.isCompactWidth
 import com.popsta.watchit.presentation.components.squish
@@ -150,7 +150,6 @@ fun SearchScreen(
     val genreArt = if (startGenre == null) viewModel.genreArt.collectAsState().value else emptyMap()
     val shelves = if (startGenre != null) viewModel.shelves.collectAsState().value else emptyMap()
     val guess = if (startGenre == null) viewModel.guess.collectAsState().value else null
-    val entrance = rememberEntrance(startGenre)
     // Opened from a search, so it is remembered with what was typed.
     val openFound: (AnimeDto) -> Unit = {
         if (state.query.isNotBlank()) viewModel.rememberOpened(it)
@@ -203,7 +202,6 @@ fun SearchScreen(
                 GenreCover(
                     genre = startGenre,
                     title = state.cover,
-                    entrance = entrance,
                     scrolled = { if (gridState.firstVisibleItemIndex == 0) gridState.firstVisibleItemScrollOffset.toFloat() else 0f },
                     onBack = onBackClick,
                     onOpen = open
@@ -214,7 +212,7 @@ fun SearchScreen(
                 Text(
                     text = stringResource(R.string.search_title),
                     style = MaterialTheme.typography.displayMedium,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .padding(start = 4.dp, bottom = 16.dp)
                         .semantics { heading() }
@@ -233,7 +231,7 @@ fun SearchScreen(
                     },
                     singleLine = true,
                     textStyle = MaterialTheme.typography.titleMedium,
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(16.dp),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = {
                         viewModel.submit()
@@ -339,7 +337,7 @@ fun SearchScreen(
                     icon = Icons.Default.SearchOff,
                     title = stringResource(R.string.search_error_title),
                     body = stringResource(R.string.search_error_body),
-                    action = { Button(onClick = viewModel::retry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_try_again)) } }
+                    action = { Button(onClick = viewModel::retry, shapes = buttonShapes()) { Text(stringResource(R.string.action_try_again)) } }
                 )
             }
 
@@ -348,7 +346,7 @@ fun SearchScreen(
                     icon = Icons.Default.FilterAltOff,
                     title = stringResource(R.string.search_filters_hide_title),
                     body = stringResource(R.string.search_filters_hide_body),
-                    action = { Button(onClick = viewModel::resetFilters, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.search_clear_filters)) } }
+                    action = { Button(onClick = viewModel::resetFilters, shapes = buttonShapes()) { Text(stringResource(R.string.search_clear_filters)) } }
                 )
             }
 
@@ -528,7 +526,7 @@ private fun GuessHeader(guess: SearchGuess, onAccept: (String) -> Unit) {
         Text(
             stringResource(R.string.search_none_title, guess.query),
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() }
         )
         Text(
@@ -540,7 +538,7 @@ private fun GuessHeader(guess: SearchGuess, onAccept: (String) -> Unit) {
         if (guess.sure != null) {
             Button(
                 onClick = { onAccept(guess.sure.name) },
-                shapes = ButtonDefaults.shapes(),
+                shapes = buttonShapes(),
                 modifier = Modifier.padding(top = 16.dp).heightIn(min = 56.dp)
             ) {
                 Text(
@@ -558,7 +556,7 @@ private fun GuessHeader(guess: SearchGuess, onAccept: (String) -> Unit) {
 
 private fun LazyGridScope.skeletonCards() = items(12, key = { "skeleton:$it" }) {
     Column {
-        SkeletonBox(modifier = Modifier.fillMaxWidth().aspectRatio(0.68f), shape = RoundedCornerShape(22.dp))
+        SkeletonBox(modifier = Modifier.fillMaxWidth().aspectRatio(0.68f), shape = RoundedCornerShape(14.dp))
         SkeletonBox(modifier = Modifier.padding(top = 10.dp, start = 6.dp).fillMaxWidth(0.8f).height(12.dp), shape = CircleShape)
     }
 }
@@ -568,7 +566,7 @@ internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         modifier = modifier
             .padding(start = 4.dp, top = 16.dp, bottom = 12.dp)
             .semantics { heading() }
@@ -709,7 +707,7 @@ private fun FiltersSheet(
             ) {
                 TextButton(onClick = onReset, enabled = filters.activeCount > 0) { Text(stringResource(R.string.action_reset)) }
                 Spacer(Modifier.weight(1f))
-                Button(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Button(onClick = onDismiss, shapes = buttonShapes()) {
                     Text(if (matchCount == 1) stringResource(R.string.action_show_one_result) else stringResource(R.string.search_show_results, matchCount))
                 }
             }
@@ -795,7 +793,7 @@ private fun TopResultCard(item: AnimeDto, onClick: () -> Unit) {
             onClick()
         },
         interactionSource = interaction,
-        shape = RoundedCornerShape(36.dp),
+        shape = RoundedCornerShape(24.dp),
         modifier = Modifier
             .fillMaxWidth()
             .squish(interaction, 0.98f)
@@ -831,14 +829,14 @@ private fun TopResultCard(item: AnimeDto, onClick: () -> Unit) {
                     Text(
                         stringResource(R.string.search_top_result),
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
                 Text(
                     text = item.name,
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onScrim,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

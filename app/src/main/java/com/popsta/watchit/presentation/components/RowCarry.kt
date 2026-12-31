@@ -73,7 +73,7 @@ internal fun rememberRowCarry(entryKey: String, index: Int, count: Int, gap: Dp,
                 scaleX = 1f + 0.02f * lift
                 scaleY = 1f + 0.02f * lift
                 shadowElevation = 10.dp.toPx() * lift
-                shape = RoundedCornerShape(24.dp)
+                shape = RoundedCornerShape(18.dp)
             },
         handle = Modifier.pointerInput(Unit) {
             var asked = 0

@@ -72,6 +72,7 @@ import com.popsta.watchit.presentation.components.ExpressiveBackButton
 import com.popsta.watchit.presentation.components.LibraryEmptyState
 import com.popsta.watchit.presentation.components.SkeletonBox
 import com.popsta.watchit.presentation.components.bottomContentPadding
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.player.components.icon
 import com.popsta.watchit.presentation.profiles.colors
 import kotlin.coroutines.resume
@@ -130,7 +131,7 @@ fun DownloadsScreen(
         )
     }
     val deleteAll: @Composable () -> Unit = {
-        TextButton(onClick = { deletingAll = true }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp)) {
+        TextButton(onClick = { deletingAll = true }, shapes = buttonShapes(), modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp)) {
             Text(stringResource(R.string.down_delete_everything), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
         }
     }
@@ -166,7 +167,7 @@ fun DownloadsScreen(
                 if (!wide) {
                     wholeRow("header") { header() }
                     when {
-                        state.isLoading -> items(6) { SkeletonBox(Modifier.fillMaxWidth().aspectRatio(0.68f), RoundedCornerShape(24.dp)) }
+                        state.isLoading -> items(6) { SkeletonBox(Modifier.fillMaxWidth().aspectRatio(0.68f), RoundedCornerShape(18.dp)) }
                         state.isEmpty -> wholeRow("empty") {
                             LibraryEmptyState(
                                 icon = Icons.Default.DownloadForOffline,
@@ -296,8 +297,8 @@ private fun MyVideosPage(
                     title = stringResource(R.string.files_none_title),
                     body = stringResource(R.string.files_none_body)
                 ) {
-                    Button(onClick = onAdd, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.files_add), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                    Button(onClick = onAdd, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 56.dp)) {
+                        Text(stringResource(R.string.files_add), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -323,7 +324,7 @@ private fun DownloadsHeader(state: DownloadsUiState, onBackClick: () -> Unit, on
         Text(
             stringResource(if (downloads) R.string.downloads_tab_app else R.string.downloads_tab_phone),
             style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 20.dp).semantics { heading() }
         )
         if (count > 0) Text(
@@ -346,7 +347,7 @@ private fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Black,
+        fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp).semantics { heading() }
     )
 }
@@ -356,7 +357,7 @@ private fun SectionTitle(text: String) {
 private fun ConfirmDialog(title: String, body: String, action: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, fontWeight = FontWeight.Black) },
+        title = { Text(title, fontWeight = FontWeight.Bold) },
         text = { Text(body, style = MaterialTheme.typography.bodyLarge) },
         confirmButton = {
             Button(
@@ -364,12 +365,12 @@ private fun ConfirmDialog(title: String, body: String, action: String, onConfirm
                     onDismiss()
                     onConfirm()
                 },
-                shapes = ButtonDefaults.shapes(),
+                shapes = buttonShapes(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
             ) { Text(action, fontWeight = FontWeight.Bold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_keep), fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onDismiss, shapes = buttonShapes()) { Text(stringResource(R.string.action_keep), fontWeight = FontWeight.Bold) }
         }
     )
 }

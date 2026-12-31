@@ -41,17 +41,14 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -61,7 +58,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -83,11 +79,14 @@ import com.popsta.watchit.domain.model.DownloadStatus
 import com.popsta.watchit.domain.model.WatchProgress
 import com.popsta.watchit.presentation.components.ArtworkTheme
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.buttonShapes
+import com.popsta.watchit.presentation.components.iconButtonShapes
 import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.presentation.player.components.PageHeading
 import com.popsta.watchit.presentation.player.components.icon
 import com.popsta.watchit.presentation.profiles.colors
 import com.popsta.watchit.presentation.settings.SpaceBar
+import com.popsta.watchit.ui.theme.BadgeShape
 import java.util.Locale
 import kotlin.math.min
 
@@ -100,11 +99,11 @@ import kotlin.math.min
 internal fun SpaceCard(usedBytes: Long, freeBytes: Long, modifier: Modifier = Modifier) {
     val total = (usedBytes + freeBytes).coerceAtLeast(1).toFloat()
     val scheme = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(32.dp), color = scheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(24.dp), color = scheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text(formatBytes(usedBytes), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+                    Text(formatBytes(usedBytes), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Text(stringResource(R.string.down_space_used), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                 }
                 Column(horizontalAlignment = Alignment.End) {
@@ -141,7 +140,7 @@ internal fun ActiveDownload(
     val failed = download.status == DownloadStatus.FAILED
     val moving = download.status == DownloadStatus.RUNNING
     val fill by animateFloatAsState(if (failed) 0f else download.progress / 100f, ExpressiveMotion.effectsSpec(), label = "Download")
-    Surface(shape = RoundedCornerShape(28.dp), color = scheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Column(
             Modifier
                 .drawBehind { drawRect(scheme.primaryContainer, size = size.copy(width = size.width * fill)) }
@@ -151,7 +150,7 @@ internal fun ActiveDownload(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Still(download, Modifier.width(104.dp))
                 Column(Modifier.weight(1f).padding(start = 14.dp, end = 4.dp)) {
-                    Text(download.displayTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(download.displayTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (download.mediaType != "movie") Text(
                         stringResource(R.string.episode_in_words, download.season, download.episode),
                         style = MaterialTheme.typography.bodyMedium,
@@ -183,7 +182,7 @@ internal fun ActiveDownload(
                 Text(
                     stringResource(R.string.down_percent, download.progress),
                     style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = if (download.totalBytes > 0) {
@@ -202,7 +201,7 @@ internal fun ActiveDownload(
 @Composable
 private fun ActiveButtons(download: DownloadEntity, onPause: () -> Unit, onResume: () -> Unit, onRetry: () -> Unit, onCancel: () -> Unit) {
     val button: @Composable (ImageVector, Int, () -> Unit) -> Unit = { icon, label, onClick ->
-        FilledIconButton(onClick = onClick, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(48.dp)) {
+        FilledIconButton(onClick = onClick, shapes = iconButtonShapes(), modifier = Modifier.size(48.dp)) {
             Icon(icon, contentDescription = stringResource(label))
         }
     }
@@ -213,7 +212,7 @@ private fun ActiveButtons(download: DownloadEntity, onPause: () -> Unit, onResum
             DownloadStatus.FAILED -> button(Icons.Default.Refresh, R.string.action_retry, onRetry)
             else -> LoadingIndicator(Modifier.size(48.dp))
         }
-        IconButton(onClick = onCancel, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(48.dp)) {
+        IconButton(onClick = onCancel, shapes = iconButtonShapes(), modifier = Modifier.size(48.dp)) {
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_cancel_download))
         }
     }
@@ -233,7 +232,7 @@ internal fun ReadyPoster(group: DownloadGroup, seen: Float, onOpen: () -> Unit, 
             .clickable(interaction, indication = null, onClickLabel = stringResource(R.string.misc_open_title, group.title), onClick = onOpen)
     ) {
         ArtworkTheme(group.posterPath) { Column {
-            Box(Modifier.fillMaxWidth().aspectRatio(0.68f).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(0.68f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
                 AsyncImage(
                     model = TmdbImages.url("w342", group.posterPath),
                     contentDescription = null,
@@ -242,7 +241,7 @@ internal fun ReadyPoster(group: DownloadGroup, seen: Float, onOpen: () -> Unit, 
                 )
                 FilledIconButton(
                     onClick = onPlay,
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
+                    shape = BadgeShape,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(48.dp)
                 ) { Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.down_play_title, group.title), modifier = Modifier.size(26.dp)) }
             }
@@ -303,13 +302,13 @@ internal fun ReadySheet(
                         model = TmdbImages.url("w342", group.posterPath),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.width(96.dp).aspectRatio(0.68f).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        modifier = Modifier.width(96.dp).aspectRatio(0.68f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     )
                     Column(Modifier.padding(start = 18.dp)) {
                         Text(
                             group.title,
                             style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.semantics { heading() }
@@ -325,7 +324,7 @@ internal fun ReadySheet(
             }
             item(key = "play") {
                 val started = progress(next)?.let { !it.completed && it.positionMs > 0 } == true
-                Button(onClick = { onPlay(next) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+                Button(onClick = { onPlay(next) }, shapes = buttonShapes(), modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(28.dp))
                     Text(
                         text = when {
@@ -335,7 +334,7 @@ internal fun ReadySheet(
                             else -> stringResource(R.string.down_play_episode, next.episode)
                         },
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
@@ -370,7 +369,7 @@ internal fun ReadySheet(
                     }
                 }
                 if (group.items.size > 1) item(key = "delete-all") {
-                    TextButton(onClick = onDeleteAll, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
+                    TextButton(onClick = onDeleteAll, shapes = buttonShapes(), modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.down_delete_show), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -415,7 +414,7 @@ private fun EpisodeCard(
                     Text(
                         stringResource(R.string.misc_episode_number, episode.episode.toString()),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.Bold
                     )
                     episode.episodeTitle?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -426,7 +425,7 @@ private fun EpisodeCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                IconButton(onClick = { onOpenChange(!open) }, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = { onOpenChange(!open) }, shapes = iconButtonShapes(), modifier = Modifier.size(48.dp)) {
                     Icon(
                         if (open) Icons.Default.Close else Icons.Default.MoreVert,
                         contentDescription = stringResource(if (open) R.string.dl_collapse else R.string.down_more_episode, episode.episode)
@@ -443,7 +442,7 @@ private fun FileButtons(subtitles: Int, onSubtitles: () -> Unit, onDelete: () ->
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
         FilledTonalButton(
             onClick = onSubtitles,
-            shapes = ButtonDefaults.shapes(),
+            shapes = buttonShapes(),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = MaterialTheme.colorScheme.surfaceBright,
                 contentColor = MaterialTheme.colorScheme.onSurface
@@ -458,7 +457,7 @@ private fun FileButtons(subtitles: Int, onSubtitles: () -> Unit, onDelete: () ->
         }
         FilledTonalButton(
             onClick = onDelete,
-            shapes = ButtonDefaults.shapes(),
+            shapes = buttonShapes(),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = MaterialTheme.colorScheme.surfaceBright,
                 contentColor = MaterialTheme.colorScheme.error
@@ -483,7 +482,7 @@ private fun Still(download: DownloadEntity, modifier: Modifier = Modifier) {
         model = TmdbImages.url("w300", download.stillPath ?: download.posterPath),
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+        modifier = modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)
     )
 }
 

@@ -40,7 +40,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +72,7 @@ import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import com.popsta.watchit.R
 import com.popsta.watchit.data.local.entity.LocalMediaEntity
+import com.popsta.watchit.presentation.components.iconButtonShapes
 import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.presentation.profiles.colors
 import java.util.Locale
@@ -98,7 +98,7 @@ internal fun MyVideosTools(query: String, sortOrder: LocalMediaSortOrder, onQuer
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = if (query.isEmpty()) null else {
                 {
-                    IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = { onQueryChange("") }, shapes = iconButtonShapes()) {
                         Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_clear_search))
                     }
                 }
@@ -114,13 +114,13 @@ internal fun MyVideosTools(query: String, sortOrder: LocalMediaSortOrder, onQuer
             modifier = Modifier.weight(1f)
         )
         Box {
-            FilledTonalIconButton(onClick = { sorting = true }, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(56.dp)) {
+            FilledTonalIconButton(onClick = { sorting = true }, shapes = iconButtonShapes(), modifier = Modifier.size(56.dp)) {
                 Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.cd_sort_by, stringResource(sortOrder.labelRes)))
             }
-            DropdownMenu(expanded = sorting, onDismissRequest = { sorting = false }, shape = RoundedCornerShape(24.dp)) {
+            DropdownMenu(expanded = sorting, onDismissRequest = { sorting = false }, shape = RoundedCornerShape(18.dp)) {
                 LocalMediaSortOrder.entries.forEach { order ->
                     DropdownMenuItem(
-                        text = { Text(stringResource(order.labelRes), fontWeight = if (order == sortOrder) FontWeight.Black else null) },
+                        text = { Text(stringResource(order.labelRes), fontWeight = if (order == sortOrder) FontWeight.Bold else null) },
                         onClick = {
                             onSortChange(order)
                             sorting = false
@@ -142,7 +142,7 @@ internal fun AddVideosTile(adding: Boolean, onClick: () -> Unit, modifier: Modif
     Surface(
         onClick = onClick,
         enabled = !adding,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         interactionSource = interaction,
@@ -154,7 +154,7 @@ internal fun AddVideosTile(adding: Boolean, onClick: () -> Unit, modifier: Modif
             Text(
                 stringResource(if (adding) R.string.down_adding else R.string.files_add),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Black
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -169,7 +169,7 @@ internal fun MyVideoCard(media: LocalMediaEntity, onClick: () -> Unit, onRemove:
             .squish(interaction)
             .clickable(interaction, indication = null, onClickLabel = stringResource(R.string.details_play), onClick = onClick)
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
             VideoPicture(media, Modifier.fillMaxSize())
             if (media.durationMs > 0) Text(
                 formatDuration(media.durationMs),
@@ -194,7 +194,7 @@ internal fun MyVideoCard(media: LocalMediaEntity, onClick: () -> Unit, onRemove:
                 )
                 Text(formatBytes(media.sizeBytes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = onRemove, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = onRemove, shapes = iconButtonShapes(), modifier = Modifier.size(48.dp)) {
                 Icon(
                     Icons.Default.Close,
                     contentDescription = stringResource(R.string.down_take_off, media.displayName),

@@ -41,12 +41,10 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +93,8 @@ import com.popsta.watchit.presentation.components.AppMark
 import com.popsta.watchit.presentation.components.EmptyStateBadge
 import com.popsta.watchit.presentation.components.ExpressiveBackButton
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.buttonShapes
+import com.popsta.watchit.presentation.components.iconButtonShapes
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -150,14 +150,14 @@ private fun Header(state: UpdateUiState, viewModel: UpdateViewModel, onBack: () 
             // Not while an update is on its way or waiting: checking again would drop it.
             if (state is UpdateUiState.UpToDate || state is UpdateUiState.Available) FilledTonalIconButton(
                 onClick = viewModel::checkForUpdate,
-                shapes = IconButtonDefaults.shapes(),
+                shapes = iconButtonShapes(),
                 modifier = Modifier.size(48.dp)
             ) { Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_check_again)) }
         }
         Text(
             stringResource(R.string.st_updates),
             style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 20.dp).semantics { heading() }
         )
     }
@@ -181,7 +181,7 @@ private fun UpdateCard(state: UpdateUiState, viewModel: UpdateViewModel) {
     val filled by animateFloatAsState((state as? UpdateUiState.Downloading)?.progress ?: 0f, ExpressiveMotion.effectsSpec(), label = "Filled")
     val fade = ExpressiveMotion.finiteEffectsSpec()
     Surface(
-        shape = RoundedCornerShape(40.dp),
+        shape = RoundedCornerShape(28.dp),
         color = container,
         contentColor = when (state) {
             is UpdateUiState.Available, is UpdateUiState.ReadyToInstall -> colors.onPrimaryContainer
@@ -242,7 +242,7 @@ private fun UpdateCard(state: UpdateUiState, viewModel: UpdateViewModel) {
                         if (current.totalBytes > 0) Text(
                             stringResource(R.string.down_percent, (current.progress * 100).toInt()),
                             style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
-                            fontWeight = FontWeight.Black
+                            fontWeight = FontWeight.Bold
                         ) else LoadingIndicator(Modifier.size(96.dp))
                         Words(
                             stringResource(R.string.up_downloading, current.release.tagName.numbers()),
@@ -250,7 +250,7 @@ private fun UpdateCard(state: UpdateUiState, viewModel: UpdateViewModel) {
                             else stringResource(R.string.up_starting_download)
                         )
                         Text(stringResource(R.string.up_carrier), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                        TextButton(onClick = viewModel::cancelDownload, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
+                        TextButton(onClick = viewModel::cancelDownload, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.action_cancel), fontWeight = FontWeight.Bold)
                         }
                     }
@@ -287,7 +287,7 @@ private fun Words(title: String, body: String) {
         Text(
             title,
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         )
@@ -305,14 +305,14 @@ private fun VersionStep(from: String, to: String) {
         }
         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
         Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary) {
-            Text(to, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Text(to, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
     }
 }
 
 @Composable
 private fun BigButton(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp)) {
+    Button(onClick = onClick, shapes = buttonShapes(), modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp)) {
         Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
@@ -328,11 +328,11 @@ private fun LazyListScope.notes(notes: ReleaseNotes, release: GithubReleaseDto?,
             Text(
                 if (newer) stringResource(R.string.st_whats_new) else stringResource(R.string.up_whats_in, release.tagName.numbers()),
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 4.dp).semantics { heading() }
             )
             notes.cover?.takeIf { it.startsWith("https://") }?.let {
-                AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)))
+                AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)))
             }
             notes.intro.forEach { NoteText(it, MaterialTheme.typography.bodyLarge) }
         }
@@ -348,9 +348,9 @@ private fun LazyListScope.notes(notes: ReleaseNotes, release: GithubReleaseDto?,
 
 @Composable
 private fun Highlight(line: NoteLine) {
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text(line.name.orEmpty(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+            Text(line.name.orEmpty(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(inline(line.text), style = MaterialTheme.typography.bodyLarge)
         }
     }
@@ -369,7 +369,7 @@ private fun Chapter(chapter: NoteChapter, index: Int, count: Int) {
             Surface(onClick = { open = !open }, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.semantics { stateDescription = state }) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 72.dp).padding(horizontal = 20.dp, vertical = 12.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(chapter.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                        Text(chapter.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
                             pluralStringResource(R.plurals.up_changes, chapter.lines.size, chapter.lines.size),
                             style = MaterialTheme.typography.bodyMedium,
@@ -391,7 +391,7 @@ private fun Chapter(chapter: NoteChapter, index: Int, count: Int) {
 @Composable
 private fun NoteText(line: NoteLine, style: TextStyle) {
     val words = buildAnnotatedString {
-        if (line.name != null) withStyle(SpanStyle(fontWeight = FontWeight.Black)) { append(line.name + ". ") }
+        if (line.name != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(line.name + ". ") }
         append(inline(line.text))
     }
     if (line.isPoint) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -433,7 +433,7 @@ private fun Links(release: GithubReleaseDto?) {
             stringResource(R.string.up_all_versions) to "$REPO_URL/releases",
             stringResource(R.string.up_source_code) to REPO_URL
         ).forEach { (label, url) ->
-            FilledTonalButton(onClick = { runCatching { links.openUri(url) } }, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) { Text(label) }
+            FilledTonalButton(onClick = { runCatching { links.openUri(url) } }, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) { Text(label) }
         }
     }
 }

@@ -1,7 +1,6 @@
 package com.popsta.watchit.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import com.popsta.watchit.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -20,15 +19,16 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.popsta.watchit.R
 import com.popsta.watchit.data.subtitles.SavedSubtitleRepository
 
 /** "English, Spanish", or "Off" when no language is picked. */
@@ -72,7 +72,7 @@ internal fun SubtitleLanguagesSheet(
                     Text(
                         text = stringResource(R.string.dl_subtitles_with),
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(

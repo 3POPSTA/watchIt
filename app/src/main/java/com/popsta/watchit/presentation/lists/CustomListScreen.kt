@@ -116,7 +116,7 @@ fun CustomListScreen(
                 )
             }
             when {
-                state.isLoading -> items(9, key = { "skeleton:$it" }) { SkeletonBox(Modifier.fillMaxWidth().aspectRatio(0.68f), shape = RoundedCornerShape(22.dp)) }
+                state.isLoading -> items(9, key = { "skeleton:$it" }) { SkeletonBox(Modifier.fillMaxWidth().aspectRatio(0.68f), shape = RoundedCornerShape(14.dp)) }
                 state.items.isEmpty() -> item(key = "empty", span = fullWidth) {
                     LibraryEmptyState(
                         icon = Icons.AutoMirrored.Filled.PlaylistAdd,

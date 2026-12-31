@@ -35,7 +35,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -82,6 +81,7 @@ import com.popsta.watchit.data.playback.moves
 import com.popsta.watchit.data.settings.VideoShaderCustomization
 import com.popsta.watchit.data.settings.VideoShaderPreset
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.squish
 import java.lang.ref.SoftReference
 import kotlinx.coroutines.Dispatchers
@@ -270,7 +270,7 @@ internal fun LookStage(still: LookStill?, look: VideoShaderCustomization, modifi
         }
     }
     var held by remember { mutableStateOf(false) }
-    Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier.aspectRatio(16f / 9f)) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier.aspectRatio(16f / 9f)) {
         Box(
             Modifier.pointerInput(Unit) {
                 detectTapGestures(
@@ -332,7 +332,7 @@ private fun LookTile(preset: VideoShaderPreset, picture: ImageBitmap?, selected:
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .squish(interaction)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .selectable(selected = selected, interactionSource = interaction, indication = null, role = Role.RadioButton, onClick = onClick)
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
@@ -351,7 +351,7 @@ private fun LookTile(preset: VideoShaderPreset, picture: ImageBitmap?, selected:
         Text(
             stringResource(preset.titleRes),
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
             color = if (selected) colors.primary else colors.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -370,12 +370,12 @@ internal fun FineTune(
 ) {
     Column {
         PageHeading(stringResource(R.string.sp_video_shaders_picture))
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 ShaderPictureSliders(settings = look, onPreview = onPreview, onChange = onChange)
                 if (!look.isPictureNeutral) FilledTonalButton(
                     onClick = { onChange(look.withNeutralPicture()) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = buttonShapes(),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.vs_reset_picture), fontWeight = FontWeight.Bold) }
             }

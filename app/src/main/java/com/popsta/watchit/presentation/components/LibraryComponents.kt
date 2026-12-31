@@ -1,17 +1,11 @@
 package com.popsta.watchit.presentation.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -21,7 +15,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,19 +24,16 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -54,10 +44,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.popsta.watchit.R
+import com.popsta.watchit.ui.theme.BadgeShape
 
-/** Big page title used by the library tabs (History, Saved, Downloads). */
+/** The top of the library's pages: the way back and the title on one line, and what it adds up to below. */
 @Composable
 fun LibraryHeader(
     title: String,
@@ -69,27 +61,28 @@ fun LibraryHeader(
     Column(
         modifier = modifier
             .statusBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ExpressiveBackButton(onClick = onBackClick)
-            Spacer(Modifier.weight(1f))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp)
+                    .semantics { heading() }
+            )
             trailing()
         }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.Black,
-            modifier = Modifier
-                .padding(top = 20.dp)
-                .semantics { heading() }
-        )
         if (!subtitle.isNullOrBlank()) {
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 10.dp, start = 2.dp)
             )
         }
     }
@@ -117,7 +110,7 @@ fun LocalSearchField(
             }
         },
         singleLine = true,
-        shape = CircleShape,
+        shape = RoundedCornerShape(16.dp),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
         colors = TextFieldDefaults.colors(
@@ -191,25 +184,16 @@ fun LibraryEmptyState(
     }
 }
 
-/** An icon on a slowly turning cookie, so an empty screen still feels like part of a living app. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** The picture on an empty page. */
 @Composable
 fun EmptyStateBadge(icon: ImageVector, modifier: Modifier = Modifier) {
-    val turn = if (ExpressiveMotion.reducedMotion()) null else {
-        rememberInfiniteTransition(label = "Empty state").animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(40_000, easing = LinearEasing)),
-            label = "Turn"
-        )
-    }
-    Box(modifier = modifier.size(128.dp), contentAlignment = Alignment.Center) {
-        Surface(
-            shape = MaterialShapes.Cookie12Sided.toShape(),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = turn?.value ?: 0f }
-        ) {}
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(52.dp))
+    Surface(
+        shape = BadgeShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = modifier.size(88.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, modifier = Modifier.size(40.dp)) }
     }
 }
 
@@ -217,6 +201,6 @@ fun EmptyStateBadge(icon: ImageVector, modifier: Modifier = Modifier) {
 @Composable
 fun ListSkeleton(modifier: Modifier = Modifier, rows: Int = 6) {
     Column(modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        repeat(rows) { SkeletonBox(Modifier.fillMaxWidth().height(88.dp), shape = RoundedCornerShape(28.dp)) }
+        repeat(rows) { SkeletonBox(Modifier.fillMaxWidth().height(88.dp), shape = RoundedCornerShape(20.dp)) }
     }
 }

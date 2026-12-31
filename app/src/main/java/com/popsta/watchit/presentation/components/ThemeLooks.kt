@@ -23,11 +23,9 @@ import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -46,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.popsta.watchit.R
 import com.popsta.watchit.data.settings.ThemeMode
+import com.popsta.watchit.ui.theme.BadgeShape
 import com.popsta.watchit.ui.theme.BrandBackground
 import com.popsta.watchit.ui.theme.artworkColorScheme
 
@@ -55,7 +54,7 @@ internal fun AppMark(size: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(size)
-            .clip(MaterialShapes.Cookie9Sided.toShape())
+            .clip(BadgeShape)
             .background(BrandBackground)
     ) {
         Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.fillMaxSize())
@@ -72,7 +71,7 @@ internal fun ThemeLooks(chosen: ThemeMode, seed: Color, maxWidth: Dp, onPick: (T
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.widthIn(max = maxWidth).fillMaxWidth().padding(vertical = 12.dp).selectableGroup()) {
         listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM).forEach { mode ->
             val picked = mode == chosen
-            val corner by animateDpAsState(if (picked) 36.dp else 24.dp, ExpressiveMotion.spatialSpec(), label = "Look corner")
+            val corner by animateDpAsState(if (picked) 20.dp else 14.dp, ExpressiveMotion.spatialSpec(), label = "Look corner")
             Surface(
                 selected = picked,
                 onClick = {
@@ -85,7 +84,7 @@ internal fun ThemeLooks(chosen: ThemeMode, seed: Color, maxWidth: Dp, onPick: (T
                 modifier = Modifier.weight(1f)
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(8.dp)) {
-                    val inner = RoundedCornerShape((corner - 8.dp).coerceAtLeast(0.dp))
+                    val inner = RoundedCornerShape((corner - 8.dp).coerceAtLeast(6.dp))
                     Box(Modifier.fillMaxWidth().aspectRatio(0.72f).clip(inner)) {
                         TinyPage(if (mode == ThemeMode.DARK) dark else light)
                         if (mode == ThemeMode.SYSTEM) TinyPage(dark, Modifier.clip(LowerHalf))
@@ -127,6 +126,8 @@ private fun TinyPage(scheme: ColorScheme, modifier: Modifier = Modifier) {
                 Box(Modifier.weight(1f).fillMaxHeight().background(it, RoundedCornerShape(6.dp)))
             }
         }
-        Box(Modifier.align(Alignment.CenterHorizontally).fillMaxWidth(0.7f).height(8.dp).background(scheme.primary, CircleShape))
+        Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+            listOf(scheme.primary, scheme.outlineVariant, scheme.outlineVariant).forEach { Box(Modifier.size(8.dp).background(it, CircleShape)) }
+        }
     }
 }

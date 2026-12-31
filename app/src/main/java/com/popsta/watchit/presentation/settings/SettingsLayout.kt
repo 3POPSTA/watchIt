@@ -1,12 +1,5 @@
 package com.popsta.watchit.presentation.settings
 
-import com.popsta.watchit.domain.model.Profile
-import androidx.compose.ui.zIndex
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -29,6 +22,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -37,9 +31,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -53,12 +48,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -66,8 +61,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -97,13 +92,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.popsta.watchit.BuildConfig
 import com.popsta.watchit.R
-import com.popsta.watchit.presentation.components.LocalRowDrag
-import com.popsta.watchit.presentation.components.RowDrag
+import com.popsta.watchit.domain.model.Profile
 import com.popsta.watchit.presentation.components.ExpressiveBackButton
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.LibraryEmptyState
+import com.popsta.watchit.presentation.components.LocalRowDrag
+import com.popsta.watchit.presentation.components.RowDrag
+import com.popsta.watchit.ui.theme.BadgeShape
 import com.popsta.watchit.ui.theme.groupedPageColor
 
 // region Model
@@ -234,7 +232,6 @@ internal fun SettingsLayout(
                 categories = categories,
                 profile = profile,
                 onOpenProfiles = onOpenProfiles,
-                tiles = false,
                 selectedKey = shown?.key,
                 query = query,
                 onQueryChange = { query = it },
@@ -291,7 +288,6 @@ internal fun SettingsLayout(
                     categories = categories,
                     profile = profile,
                     onOpenProfiles = onOpenProfiles,
-                    tiles = true,
                     selectedKey = null,
                     query = query,
                     onQueryChange = { query = it },
@@ -390,8 +386,6 @@ private fun CategoryListPane(
     categories: List<SettingsCategory>,
     profile: Profile?,
     onOpenProfiles: () -> Unit,
-    /** Tiles where this is the whole page; rows where it is the list beside one. */
-    tiles: Boolean,
     selectedKey: String?,
     query: String,
     onQueryChange: (String) -> Unit,
@@ -465,7 +459,6 @@ private fun CategoryListPane(
                     categories = categories,
                     profile = profile,
                     onOpenProfiles = onOpenProfiles,
-                    tiles = tiles,
                     selectedKey = selectedKey,
                     state = listState,
                     contentPadding = listPadding,
@@ -483,7 +476,6 @@ private fun CategoryList(
     categories: List<SettingsCategory>,
     profile: Profile?,
     onOpenProfiles: () -> Unit,
-    tiles: Boolean,
     selectedKey: String?,
     state: LazyListState,
     contentPadding: PaddingValues,
@@ -502,29 +494,15 @@ private fun CategoryList(
             item(key = "cluster:$number") {
                 SettingsGroupLabel(stringResource(ClusterTitles[number]), modifier = Modifier.padding(top = 20.dp))
             }
-            if (tiles) {
-                items(cluster.chunked(2), key = { row -> row.first().key }) { row ->
-                    // As tall as each other, whatever their words need.
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(bottom = 8.dp).height(IntrinsicSize.Min)
-                    ) {
-                        row.forEach { category ->
-                            CategoryTile(category, flat = row.size == 1, onClick = { onOpen(category.key) }, Modifier.weight(1f).fillMaxHeight())
-                        }
-                    }
-                }
-            } else {
-                itemsIndexed(cluster, key = { _, category -> category.key }) { index, category ->
-                    Box(Modifier.padding(top = if (index > 0) ListItemDefaults.SegmentedGap else 0.dp)) {
-                        CategoryRow(
-                            category = category,
-                            index = index,
-                            count = cluster.size,
-                            selected = category.key == selectedKey,
-                            onClick = { onOpen(category.key) }
-                        )
-                    }
+            itemsIndexed(cluster, key = { _, category -> category.key }) { index, category ->
+                Box(Modifier.padding(top = if (index > 0) ListItemDefaults.SegmentedGap else 0.dp)) {
+                    CategoryRow(
+                        category = category,
+                        index = index,
+                        count = cluster.size,
+                        selected = category.key == selectedKey,
+                        onClick = { onOpen(category.key) }
+                    )
                 }
             }
         }
@@ -551,7 +529,7 @@ private val ClusterTitles = listOf(
     R.string.set_group_rest
 )
 
-/** A category in the list beside an open one, which is shown selected. */
+/** A category and how it stands right now. Beside an open one, that one is shown selected. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CategoryRow(
@@ -576,26 +554,15 @@ private fun CategoryRow(
     }
 }
 
-/** Each cluster has a colour, on the first page and inside its categories. */
-@Composable
-private fun SettingsCategory.tint(): RowTint = with(MaterialTheme.colorScheme) {
-    when (cluster % 3) {
-        0 -> RowTint(primaryContainer, onPrimaryContainer)
-        1 -> RowTint(tertiaryContainer, onTertiaryContainer)
-        else -> RowTint(secondaryContainer, onSecondaryContainer)
-    }
-}
-
-/** Every category keeps a shape of its own, so it can be found again without reading. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CategoryIcon(category: SettingsCategory, selected: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
-    val tint = if (selected) RowTint(scheme.primary, scheme.onPrimary) else category.tint()
-    val shapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Cookie6Sided, MaterialShapes.Flower)
-    val shape = shapes[category.key.sumOf { it.code } % shapes.size]
-    Surface(shape = shape.toShape(), color = tint.container, contentColor = tint.content) {
-        Icon(category.icon, contentDescription = null, modifier = Modifier.padding(13.dp).size(24.dp))
+    Surface(
+        shape = BadgeShape,
+        color = if (selected) scheme.primary else scheme.primaryContainer,
+        contentColor = if (selected) scheme.onPrimary else scheme.onPrimaryContainer
+    ) {
+        Icon(category.icon, contentDescription = null, modifier = Modifier.padding(10.dp).size(24.dp))
     }
 }
 
@@ -624,7 +591,7 @@ private fun SettingsSearchField(
             null
         },
         singleLine = true,
-        shape = CircleShape,
+        shape = RoundedCornerShape(16.dp),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -819,7 +786,7 @@ private fun CategoryPane(
                 ),
             contentAlignment = Alignment.TopCenter
         ) {
-            CompositionLocalProvider(LocalRowTint provides category.tint(), LocalRowDrag provides drag) {
+            CompositionLocalProvider(LocalRowTint provides RowTint(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer), LocalRowDrag provides drag) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier

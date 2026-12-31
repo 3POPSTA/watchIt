@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -62,6 +61,7 @@ import com.popsta.watchit.data.playback.VideoShaderValidator
 import com.popsta.watchit.data.settings.VideoShaderCustomization
 import com.popsta.watchit.data.settings.VideoShaderPreset
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.player.components.asShown
 import com.popsta.watchit.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.Dispatchers
@@ -79,13 +79,13 @@ internal fun ShaderWorkshop(shaders: VideoShaderCustomization, onSave: (VideoSha
     val state = stringResource(if (open) R.string.cd_expanded else R.string.cd_collapsed)
     val fade = ExpressiveMotion.finiteEffectsSpec()
     val grow = ExpressiveMotion.finiteSizeSpec()
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Column {
             Surface(onClick = { open = !open }, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.semantics { stateDescription = state }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(16.dp)) {
                     RowIcon(Icons.Default.Code)
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.sp_video_shaders_custom), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                        Text(stringResource(R.string.sp_video_shaders_custom), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.look_own_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.graphicsLayer { rotationZ = turn })
@@ -263,7 +263,7 @@ private fun ShaderEditor(
                 }
             },
             enabled = canApply,
-            shapes = ButtonDefaults.shapes(),
+            shapes = buttonShapes(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
         ) {
             if (checking) {

@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -41,6 +40,7 @@ import com.popsta.watchit.R
 import com.popsta.watchit.domain.model.ExtensionStatus
 import com.popsta.watchit.domain.model.MarketplaceExtension
 import com.popsta.watchit.presentation.components.SeedTheme
+import com.popsta.watchit.presentation.components.buttonShapes
 import kotlin.math.roundToInt
 
 /** Everything about one source, in its own colour: what it has, how it is doing, and what to do with it. */
@@ -67,7 +67,7 @@ internal fun SourceSheet(
                 Text(
                     manifest.name,
                     style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() }
                 )
@@ -82,16 +82,16 @@ internal fun SourceSheet(
             if (extension.isInstalled && manifest.isSupported) UseRow(extension.isEnabled, onEnabledChange)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 val big = Modifier.weight(1f).heightIn(min = 56.dp)
-                if (extension.isInstalled) FilledTonalButton(onClick = onRemove, shapes = ButtonDefaults.shapes(), modifier = big) {
+                if (extension.isInstalled) FilledTonalButton(onClick = onRemove, shapes = buttonShapes(), modifier = big) {
                     Text(stringResource(R.string.action_remove), fontWeight = FontWeight.Bold)
                 }
-                if (extension.hasUpdate) Button(onClick = onUpdate, shapes = ButtonDefaults.shapes(), modifier = big) {
+                if (extension.hasUpdate) Button(onClick = onUpdate, shapes = buttonShapes(), modifier = big) {
                     Text(stringResource(R.string.action_update), fontWeight = FontWeight.Bold)
                 }
-                if (!extension.isInstalled && manifest.isSupported && !extension.isGone) Button(onClick = onAdd, shapes = ButtonDefaults.shapes(), modifier = big) {
+                if (!extension.isInstalled && manifest.isSupported && !extension.isGone) Button(onClick = onAdd, shapes = buttonShapes(), modifier = big) {
                     Text(stringResource(R.string.store_add), fontWeight = FontWeight.Bold)
                 }
-                if (manifest.homepage != null) FilledTonalButton(onClick = { runCatching { links.openUri(manifest.homepage) } }, shapes = ButtonDefaults.shapes(), modifier = big) {
+                if (manifest.homepage != null) FilledTonalButton(onClick = { runCatching { links.openUri(manifest.homepage) } }, shapes = buttonShapes(), modifier = big) {
                     Text(stringResource(R.string.up_website), fontWeight = FontWeight.Bold)
                 }
             }
@@ -124,13 +124,13 @@ private fun Standing(extension: MarketplaceExtension) {
     val rate = extension.usage.successRate?.let { (it * 100).roundToInt() }
     val bad = extension.isGone || !extension.manifest.isSupported
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(20.dp),
         color = if (bad) colors.errorContainer else colors.primaryContainer,
         contentColor = if (bad) colors.onErrorContainer else colors.onPrimaryContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            if (!bad && rate != null) Text(stringResource(R.string.down_percent, rate), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black)
+            if (!bad && rate != null) Text(stringResource(R.string.down_percent, rate), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             Text(
                 stringResource(
                     when {
@@ -152,7 +152,7 @@ private fun Standing(extension: MarketplaceExtension) {
 
 @Composable
 private fun UseRow(on: Boolean, onChange: (Boolean) -> Unit) {
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.toggleable(value = on, role = Role.Switch, onValueChange = onChange).heightIn(min = 64.dp).padding(horizontal = 20.dp)

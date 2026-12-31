@@ -2,8 +2,6 @@
 
 package com.popsta.watchit.presentation.welcome
 
-import com.popsta.watchit.presentation.components.AppMark
-import com.popsta.watchit.presentation.components.ThemeLooks
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -55,7 +53,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -105,8 +102,12 @@ import com.popsta.watchit.data.settings.ThemeMode
 import com.popsta.watchit.domain.model.Profile
 import com.popsta.watchit.domain.model.ProfilePicture
 import com.popsta.watchit.domain.model.StreamFace
+import com.popsta.watchit.presentation.components.AppMark
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.SeedTheme
+import com.popsta.watchit.presentation.components.ThemeLooks
+import com.popsta.watchit.presentation.components.buttonShapes
+import com.popsta.watchit.presentation.components.iconButtonShapes
 import com.popsta.watchit.presentation.profiles.FaceMaker
 import com.popsta.watchit.presentation.profiles.LivePicture
 import com.popsta.watchit.presentation.profiles.PhotoButtons
@@ -258,7 +259,7 @@ private fun WelcomePages(start: Profile, viewModel: WelcomeViewModel) {
                                     onValueChange = { name = it.take(24) },
                                     label = { Text(stringResource(R.string.welcome_name)) },
                                     singleLine = true,
-                                    shape = RoundedCornerShape(24.dp),
+                                    shape = RoundedCornerShape(18.dp),
                                     textStyle = MaterialTheme.typography.titleLarge,
                                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                                     keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
@@ -325,11 +326,11 @@ private fun BottomRow(label: String, short: Boolean, onBack: (() -> Unit)?, onNe
     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = if (short) 4.dp else 12.dp)) {
         val height = if (short) 52.dp else 64.dp
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.widthIn(max = 560.dp)) {
-            if (onBack != null) FilledTonalIconButton(onClick = onBack, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(height)) {
+            if (onBack != null) FilledTonalIconButton(onClick = onBack, shapes = iconButtonShapes(), modifier = Modifier.size(height)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
             }
-            Button(onClick = onNext, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = height)) {
-                Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+            Button(onClick = onNext, shapes = buttonShapes(), modifier = Modifier.weight(1f).heightIn(min = height)) {
+                Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -372,7 +373,7 @@ private fun Title(text: String, big: Boolean = false) {
     Text(
         text,
         style = if (big) MaterialTheme.typography.displayLarge else MaterialTheme.typography.displaySmall,
-        fontWeight = FontWeight.Black,
+        fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
@@ -447,7 +448,7 @@ private fun CastMember(face: StreamFace, index: Int, room: Dp, turn: () -> Float
 @Composable
 private fun GoodToKnow() {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
@@ -456,7 +457,7 @@ private fun GoodToKnow() {
             // Asleep in the cinema.
             ProfileAvatarBadge(remember { ProfilePicture(StreamFace.Characters.last()).encode() }, size = 72.dp, life = null)
             Column(Modifier.padding(start = 14.dp)) {
-                Text(stringResource(R.string.player_not_everything), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                Text(stringResource(R.string.player_not_everything), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.we_sources_changing), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
             }
         }

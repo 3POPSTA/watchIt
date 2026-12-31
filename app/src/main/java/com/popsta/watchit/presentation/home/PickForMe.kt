@@ -17,11 +17,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -38,19 +40,14 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,7 +62,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
@@ -97,11 +93,13 @@ import com.popsta.watchit.presentation.components.ArtworkTheme
 import com.popsta.watchit.presentation.components.ConnectedChoiceGroup
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.ShareTint
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.glossy
-import com.popsta.watchit.presentation.components.isCompactWidth
-import com.popsta.watchit.presentation.components.rememberTilt
+import com.popsta.watchit.presentation.components.iconButtonShapes
 import com.popsta.watchit.presentation.components.rememberBackPeek
+import com.popsta.watchit.presentation.components.rememberTilt
 import com.popsta.watchit.presentation.components.squish
+import com.popsta.watchit.ui.theme.BadgeShape
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -111,58 +109,29 @@ import kotlinx.coroutines.withTimeoutOrNull
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ChooseForMe(onPick: () -> Unit, onTime: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    // Two halves of one shape: side by side where there is room, else one on top of the other.
-    val big = 36.dp
-    val small = 10.dp
-    val pick: @Composable (Modifier, Shape) -> Unit = { space, shape ->
-        HelpCard(Icons.Default.Casino, MaterialShapes.Cookie7Sided.toShape(), R.string.pick_title, R.string.pick_body, shape, colors.tertiaryContainer, colors.tertiary, onPick, space)
-    }
-    val time: @Composable (Modifier, Shape) -> Unit = { space, shape ->
-        HelpCard(Icons.Default.Timer, MaterialShapes.Cookie4Sided.toShape(), R.string.time_title, R.string.time_body, shape, colors.secondaryContainer, colors.secondary, onTime, space)
-    }
-    if (isCompactWidth) {
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            pick(Modifier, RoundedCornerShape(big, big, small, small))
-            time(Modifier, RoundedCornerShape(small, small, big, big))
-        }
-    } else {
-        Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            pick(Modifier.weight(1f), RoundedCornerShape(topStart = big, bottomStart = big, topEnd = small, bottomEnd = small))
-            time(Modifier.weight(1f), RoundedCornerShape(topStart = small, bottomStart = small, topEnd = big, bottomEnd = big))
-        }
+    Row(modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        val place = Modifier.weight(1f).fillMaxHeight()
+        HelpCard(Icons.Default.Casino, R.string.pick_title, R.string.pick_body, RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 4.dp, bottomEnd = 4.dp), onPick, place)
+        HelpCard(Icons.Default.Timer, R.string.time_title, R.string.time_body, RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 20.dp, bottomEnd = 20.dp), onTime, place)
     }
 }
 
 @Composable
-private fun HelpCard(
-    icon: ImageVector,
-    badge: Shape,
-    @StringRes title: Int,
-    @StringRes body: Int,
-    shape: Shape,
-    container: Color,
-    accent: Color,
-    onClick: () -> Unit,
-    modifier: Modifier
-) {
+private fun HelpCard(icon: ImageVector, @StringRes title: Int, @StringRes body: Int, shape: Shape, onClick: () -> Unit, modifier: Modifier) {
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         interactionSource = interaction,
         shape = shape,
-        color = container,
-        contentColor = contentColorFor(container),
-        modifier = modifier.fillMaxWidth().squish(interaction, 0.97f)
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier.squish(interaction, 0.97f)
     ) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = badge, color = accent, contentColor = contentColorFor(accent), modifier = Modifier.size(60.dp)) {
-                Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp)) }
+        Column(Modifier.padding(16.dp)) {
+            Surface(shape = BadgeShape, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(44.dp)) {
+                Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp)) }
             }
-            Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                Text(stringResource(title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
-            }
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+            Text(stringResource(body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -290,7 +259,7 @@ internal fun PickForMe(
                     Text(
                         stringResource(R.string.pick_title),
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f).semantics { heading() }
                     )
                     CloseButton(onClose)
@@ -326,7 +295,7 @@ internal fun PickForMe(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CloseButton(onClose: () -> Unit) {
-    FilledTonalIconButton(onClick = onClose, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(48.dp)) {
+    FilledTonalIconButton(onClick = onClose, shapes = iconButtonShapes(), modifier = Modifier.size(48.dp)) {
         Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close))
     }
 }
@@ -359,7 +328,7 @@ private fun KindChoice(kind: PickKind, onSelect: (PickKind) -> Unit, modifier: M
 private fun Deck(pile: List<DeckCard>, settled: Boolean, dealt: () -> Float, pop: () -> Float, modifier: Modifier) {
     val fan by animateFloatAsState(if (settled) 1f else 0f, ExpressiveMotion.spatialSpec(), label = "Fan")
     val tilt = rememberTilt()
-    val shape = RoundedCornerShape(32.dp)
+    val shape = RoundedCornerShape(24.dp)
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val width = minOf(maxWidth * 0.82f, maxHeight * 0.68f, 360.dp)
         val card = Modifier.size(width, width / 0.68f)
@@ -419,7 +388,7 @@ private fun PickWords(picked: AnimeDto?, centered: Boolean, modifier: Modifier =
             Text(
                 text = item?.name ?: stringResource(R.string.pick_shuffling),
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 textAlign = align,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -447,7 +416,7 @@ private fun PickButtons(picked: AnimeDto?, onPlay: (AnimeDto) -> Unit, onOpen: (
         Button(
             onClick = { picked?.let(onPlay) },
             enabled = ready,
-            shapes = ButtonDefaults.shapesFor(64.dp),
+            shapes = buttonShapes(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(30.dp))
@@ -457,7 +426,7 @@ private fun PickButtons(picked: AnimeDto?, onPlay: (AnimeDto) -> Unit, onOpen: (
             FilledTonalButton(
                 onClick = onAgain,
                 enabled = ready,
-                shapes = ButtonDefaults.shapesFor(56.dp),
+                shapes = buttonShapes(),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 modifier = Modifier.weight(1.4f).heightIn(min = 56.dp)
             ) {
@@ -467,7 +436,7 @@ private fun PickButtons(picked: AnimeDto?, onPlay: (AnimeDto) -> Unit, onOpen: (
             FilledTonalButton(
                 onClick = { picked?.let(onOpen) },
                 enabled = ready,
-                shapes = ButtonDefaults.shapesFor(56.dp),
+                shapes = buttonShapes(),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 modifier = Modifier.weight(1f).heightIn(min = 56.dp)
             ) {

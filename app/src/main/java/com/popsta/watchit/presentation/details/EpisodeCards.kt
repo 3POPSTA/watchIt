@@ -30,20 +30,17 @@ import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,14 +50,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -70,7 +63,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.popsta.watchit.R
@@ -82,7 +74,9 @@ import com.popsta.watchit.data.remote.model.EpisodeDto
 import com.popsta.watchit.domain.model.DownloadStatus
 import com.popsta.watchit.domain.model.WatchProgress
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.ProgressLine
 import com.popsta.watchit.presentation.components.squish
+import com.popsta.watchit.ui.theme.BadgeShape
 
 /** The seasons as buttons that change shape when picked. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -130,14 +124,14 @@ internal fun NewestEpisodeCard(episode: AiringEpisodeDto, onPlay: () -> Unit, mo
     Surface(
         onClick = onPlay,
         interactionSource = interaction,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         modifier = modifier.fillMaxWidth().squish(interaction, 0.98f)
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(
-                shape = MaterialShapes.Cookie7Sided.toShape(),
+                shape = BadgeShape,
                 color = MaterialTheme.colorScheme.tertiary,
                 contentColor = MaterialTheme.colorScheme.onTertiary,
                 modifier = Modifier.size(56.dp)
@@ -185,7 +179,7 @@ internal fun SeasonProgress(watched: Int, total: Int, onToggleAll: () -> Unit, m
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (watched in 1 until total) LinearWavyProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+            if (watched in 1 until total) ProgressLine(progress = { fraction }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
         }
         TextButton(onClick = onToggleAll, modifier = Modifier.padding(start = 8.dp)) {
             Text(stringResource(if (done) R.string.season_mark_none else R.string.season_mark_all))
@@ -194,7 +188,7 @@ internal fun SeasonProgress(watched: Int, total: Int, onToggleAll: () -> Unit, m
 }
 
 /**
- * One episode. The card itself fills with colour as the episode is watched. The one to watch next is
+ * One episode. How far it has been watched is a line on its picture. The one to watch next is
  * [featured]: a big still with a play button, so it is found without reading.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -216,17 +210,15 @@ internal fun EpisodeCard(
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val markWatchedLabel = stringResource(if (watched) R.string.episode_not_seen else R.string.episode_seen)
     val downloadLabel = stringResource(R.string.action_download)
     val chooseSourceLabel = stringResource(R.string.dl_choose_source)
-    val fill by animateFloatAsState(if (watched) 1f else progress?.fraction ?: 0f, ExpressiveMotion.effectsSpec(), label = "Watched")
-    val fillColor = MaterialTheme.colorScheme.secondaryContainer
-    val shape = RoundedCornerShape(if (featured) 36.dp else 28.dp)
+    val fraction = progress?.takeIf { !it.completed }?.fraction ?: 0f
+    val shape = RoundedCornerShape(20.dp)
 
     Surface(
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = if (featured) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier
             .fillMaxWidth()
             .squish(interaction, 0.98f)
@@ -252,22 +244,18 @@ internal fun EpisodeCard(
     ) {
         Column(
             Modifier
-                .drawBehind {
-                    val width = size.width * fill.coerceIn(0f, 1f)
-                    if (width > 0f) drawRect(fillColor, topLeft = Offset(if (rtl) size.width - width else 0f, 0f), size = Size(width, size.height))
-                }
                 .graphicsLayer { alpha = if (released) 1f else 0.6f }
                 .padding(10.dp)
         ) {
             if (featured) {
-                EpisodeStill(episode, watched, big = true, Modifier.fillMaxWidth())
+                EpisodeStill(episode, watched, fraction, big = true, Modifier.fillMaxWidth())
                 Row(Modifier.padding(start = 10.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     EpisodeWords(episode, progress, released, Modifier.weight(1f), big = true)
                     if (released) EpisodeDownloadAction(download, onDownload, onDownloadLongPress)
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    EpisodeStill(episode, watched, big = false, Modifier.width(136.dp))
+                    EpisodeStill(episode, watched, fraction, big = false, Modifier.width(136.dp))
                     EpisodeWords(episode, progress, released, Modifier.weight(1f).padding(start = 14.dp), big = false)
                     if (released) EpisodeDownloadAction(download, onDownload, onDownloadLongPress)
                 }
@@ -314,11 +302,11 @@ internal fun EpisodeCard(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun EpisodeStill(episode: EpisodeDto, watched: Boolean, big: Boolean, modifier: Modifier) {
+private fun EpisodeStill(episode: EpisodeDto, watched: Boolean, fraction: Float, big: Boolean, modifier: Modifier) {
     Box(
         modifier
             .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(if (big) 28.dp else 20.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center
     ) {
@@ -326,7 +314,7 @@ private fun EpisodeStill(episode: EpisodeDto, watched: Boolean, big: Boolean, mo
             Text(
                 "${episode.episodeNumber}",
                 style = if (big) MaterialTheme.typography.displayLarge else MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
         } else {
@@ -337,9 +325,16 @@ private fun EpisodeStill(episode: EpisodeDto, watched: Boolean, big: Boolean, mo
                 modifier = Modifier.fillMaxSize()
             )
         }
+        if (fraction > 0f) {
+            ProgressLine(
+                progress = { fraction },
+                trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp)
+            )
+        }
         when {
             watched -> Surface(
-                shape = MaterialShapes.Cookie9Sided.toShape(),
+                shape = BadgeShape,
                 color = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(28.dp)
@@ -349,7 +344,7 @@ private fun EpisodeStill(episode: EpisodeDto, watched: Boolean, big: Boolean, mo
                 }
             }
             big && episode.isReleased() -> Surface(
-                shape = MaterialShapes.Cookie9Sided.toShape(),
+                shape = BadgeShape,
                 color = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(68.dp)
@@ -411,7 +406,7 @@ private fun EpisodeDownloadAction(download: DownloadEntity?, onDownload: () -> U
             modifier = Modifier.padding(12.dp)
         )
         DownloadStatus.RESOLVING, DownloadStatus.QUEUED -> LoadingIndicator(Modifier.padding(8.dp).size(32.dp))
-        DownloadStatus.RUNNING -> CircularWavyProgressIndicator(
+        DownloadStatus.RUNNING -> CircularProgressIndicator(
             progress = { download.progress / 100f },
             modifier = Modifier.padding(8.dp).size(32.dp).semantics { contentDescription = downloadingDescription }
         )

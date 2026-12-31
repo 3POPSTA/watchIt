@@ -93,6 +93,7 @@ import androidx.compose.ui.unit.dp
 import com.popsta.watchit.R
 import com.popsta.watchit.domain.model.SkipSegment
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.ui.theme.artworkColorScheme
 import com.popsta.watchit.ui.theme.onScrim
 import kotlin.math.abs
@@ -216,7 +217,7 @@ internal fun AnimatedVisibilityScope.TouchControls(
                 Text(
                     text = title,
                     style = if (big) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onScrim,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -379,7 +380,7 @@ internal class HudAction(
     val onClick: () -> Unit
 )
 
-/** Buttons that belong together: round on the outside, nearly square where they meet. */
+/** Buttons that belong together: rounded on the outside, nearly square where they meet. */
 @Composable
 internal fun HudGroup(actions: List<HudAction>, modifier: Modifier = Modifier, small: Boolean = false) {
     if (actions.isEmpty()) return
@@ -393,8 +394,8 @@ private fun HudButton(action: HudAction, first: Boolean, last: Boolean, small: B
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     // The meeting corners round off under the finger, so the pressed one lifts out of its group.
-    val inner by animateDpAsState(if (pressed) 24.dp else 8.dp, ExpressiveMotion.spatialSpec(), label = "Inner corner")
-    val outer by animateDpAsState(if (pressed && first && last) 14.dp else 24.dp, ExpressiveMotion.spatialSpec(), label = "Outer corner")
+    val inner by animateDpAsState(if (pressed) 14.dp else 4.dp, ExpressiveMotion.spatialSpec(), label = "Inner corner")
+    val outer by animateDpAsState(if (pressed && first && last) 8.dp else 14.dp, ExpressiveMotion.spatialSpec(), label = "Outer corner")
     val start = (if (first) outer else inner).coerceAtLeast(0.dp)
     val end = (if (last) outer else inner).coerceAtLeast(0.dp)
     val colors = MaterialTheme.colorScheme
@@ -425,7 +426,7 @@ private fun HudButton(action: HudAction, first: Boolean, last: Boolean, small: B
     }
 }
 
-/** Skip back, play and skip forward as one shape. Whichever is pressed takes room from the others. */
+/** Skip back, play and skip forward: three buttons of their own, play the largest. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun TransportGroup(
@@ -444,28 +445,15 @@ internal fun TransportGroup(
     val back = remember { MutableInteractionSource() }
     val play = remember { MutableInteractionSource() }
     val ahead = remember { MutableInteractionSource() }
-    val backPressed by back.collectIsPressedAsState()
     val playPressed by play.collectIsPressedAsState()
-    val aheadPressed by ahead.collectIsPressedAsState()
-
-    val side = tall * 1.05f
-    val middle = tall * 1.5f
-    val give = tall * 0.22f
+    val side = (tall * 0.72f).coerceAtLeast(48.dp)
     val spec = ExpressiveMotion.spatialSpec<Dp>()
-    fun sideWidth(self: Boolean) = side + (if (self) give else 0.dp) - (if (playPressed) give / 2 else 0.dp)
-    val backWidth by animateDpAsState(sideWidth(backPressed), spec, label = "Back width")
-    val aheadWidth by animateDpAsState(sideWidth(aheadPressed), spec, label = "Ahead width")
-    val playWidth by animateDpAsState(
-        middle + (if (playPressed) give else 0.dp) - (if (backPressed) give else 0.dp) - (if (aheadPressed) give else 0.dp),
-        spec,
-        label = "Play width"
-    )
     // Fully round while paused, squarer while playing, tighter still under the finger.
     val playCorner by animateDpAsState(if (playPressed) tall * 0.2f else if (isPlaying) tall * 0.3f else tall / 2, spec, label = "Play corner")
     val morph = ExpressiveMotion.finiteEffectsSpec()
 
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        SkipSide(false, backWidth, tall, backPressed, back, rewindIcon(seekStepSeconds), stringResource(R.string.player_rewind_seconds, seekStepSeconds), onRewind)
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(tall * 0.32f), verticalAlignment = Alignment.CenterVertically) {
+        SkipSide(false, side, back, rewindIcon(seekStepSeconds), stringResource(R.string.player_rewind_seconds, seekStepSeconds), onRewind)
         Surface(
             onClick = {
                 haptics.performHapticFeedback(if (isPlaying) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
@@ -475,7 +463,7 @@ internal fun TransportGroup(
             shape = RoundedCornerShape(playCorner.coerceAtLeast(0.dp)),
             color = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(playWidth, tall)
+            modifier = Modifier.squish(play, 0.92f).size(tall)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 val size = tall * 0.55f
@@ -493,16 +481,14 @@ internal fun TransportGroup(
                 }
             }
         }
-        SkipSide(true, aheadWidth, tall, aheadPressed, ahead, forwardIcon(seekStepSeconds), stringResource(R.string.cd_forward_seconds, seekStepSeconds), onForward)
+        SkipSide(true, side, ahead, forwardIcon(seekStepSeconds), stringResource(R.string.cd_forward_seconds, seekStepSeconds), onForward)
     }
 }
 
 @Composable
 private fun SkipSide(
     forward: Boolean,
-    width: Dp,
-    height: Dp,
-    pressed: Boolean,
+    size: Dp,
     interaction: MutableInteractionSource,
     icon: ImageVector,
     label: String,
@@ -512,9 +498,6 @@ private fun SkipSide(
     val still = ExpressiveMotion.reducedMotion()
     val turn = remember { Animatable(0f) }
     val settle = ExpressiveMotion.spatialSpec<Float>()
-    val inner by animateDpAsState(if (pressed) height / 2 else height * 0.16f, ExpressiveMotion.spatialSpec(), label = "Skip corner")
-    val meeting = inner.coerceAtLeast(0.dp)
-    val outer = height / 2
     Surface(
         onClick = {
             onClick()
@@ -525,14 +508,13 @@ private fun SkipSide(
             }
         },
         interactionSource = interaction,
-        shape = if (forward) RoundedCornerShape(topStart = meeting, bottomStart = meeting, topEnd = outer, bottomEnd = outer)
-        else RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = meeting, bottomEnd = meeting),
+        shape = CircleShape,
         color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f),
         contentColor = MaterialTheme.colorScheme.onScrim,
-        modifier = Modifier.size(width, height)
+        modifier = Modifier.squish(interaction, 0.9f).size(size)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = label, modifier = Modifier.size((height * 0.39f).coerceAtLeast(24.dp)).graphicsLayer { rotationZ = turn.value })
+            Icon(icon, contentDescription = label, modifier = Modifier.size((size * 0.5f).coerceAtLeast(24.dp)).graphicsLayer { rotationZ = turn.value })
         }
     }
 }
@@ -612,7 +594,7 @@ internal fun ScrubBubble(targetMs: Long, originMs: Long, fraction: Float, large:
             Text(
                 formatTime(targetMs),
                 style = (if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge).copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.Black
+                fontWeight = FontWeight.Bold
             )
             Text(
                 scrubDelta(targetMs - originMs),
@@ -641,7 +623,7 @@ internal fun LevelBar(icon: ImageVector, value: Float, label: String, modifier: 
             modifier = Modifier
                 .width(60.dp)
                 .height(176.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(18.dp))
                 .drawBehind {
                     drawRect(empty)
                     val filled = size.height * value.coerceIn(0f, 1f)
@@ -659,7 +641,7 @@ internal fun LevelBar(icon: ImageVector, value: Float, label: String, modifier: 
         Text(
             "$percent%",
             style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onScrim,
             modifier = Modifier
                 .background(empty, CircleShape)

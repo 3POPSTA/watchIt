@@ -71,7 +71,7 @@ fun StatsScreen(
             }
 
             when {
-                state.isLoading -> item(key = "loading") { SkeletonBox(Modifier.padding(horizontal = 28.dp).fillMaxWidth().height(420.dp), shape = RoundedCornerShape(48.dp)) }
+                state.isLoading -> item(key = "loading") { SkeletonBox(Modifier.padding(horizontal = 28.dp).fillMaxWidth().height(420.dp), shape = RoundedCornerShape(28.dp)) }
 
                 state.isEmpty -> item(key = "empty") {
                     LibraryEmptyState(
@@ -167,7 +167,7 @@ private fun TitleRow(title: TitleTime, onClick: () -> Unit) {
             modifier = Modifier
                 .width(48.dp)
                 .height(72.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
         )
         Text(

@@ -37,10 +37,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -90,9 +88,11 @@ import com.popsta.watchit.presentation.components.ExpressiveBackButton
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.LocalIgnoreSafeAreas
 import com.popsta.watchit.presentation.components.LocalWindowWidthClass
+import com.popsta.watchit.presentation.components.ProgressLine
 import com.popsta.watchit.presentation.components.TitlePreviews
 import com.popsta.watchit.presentation.components.applyAppWindowChrome
 import com.popsta.watchit.presentation.components.applyImmersiveWindowChrome
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.lists.AddToListSheet
 import com.popsta.watchit.presentation.player.components.CastDeviceSheet
 import com.popsta.watchit.presentation.player.components.CastPlaybackView
@@ -869,7 +869,7 @@ fun PlayerScreen(
                                     )
                                     (serversState as? ServersState.Resolving)?.takeIf { it.totalProviders > 0 }?.let { looking ->
                                         val done by animateFloatAsState(looking.completedProviders.toFloat() / looking.totalProviders, ExpressiveMotion.effectsSpec(), label = "Looking")
-                                        LinearWavyProgressIndicator(
+                                        ProgressLine(
                                             progress = { done },
                                             trackColor = MaterialTheme.colorScheme.onScrim.copy(alpha = 0.24f),
                                             modifier = Modifier.padding(top = 4.dp).width(if (isFullscreen) 220.dp else 160.dp)
@@ -878,14 +878,14 @@ fun PlayerScreen(
                                     if (serversState is ServersState.Empty) {
                                         Button(
                                             onClick = viewModel::retryResolution,
-                                            shapes = ButtonDefaults.shapes()
+                                            shapes = buttonShapes()
                                         ) {
                                             Text(stringResource(R.string.action_try_again))
                                         }
                                     } else if (serversState is ServersState.Ready && activeServer == null) {
                                         Button(
                                             onClick = { showServerPicker = true },
-                                            shapes = ButtonDefaults.shapes()
+                                            shapes = buttonShapes()
                                         ) {
                                             Text(stringResource(R.string.watch_choose))
                                         }

@@ -38,13 +38,11 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHost
@@ -52,7 +50,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -67,12 +64,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -115,10 +109,11 @@ import com.popsta.watchit.presentation.components.ShelfHeader
 import com.popsta.watchit.presentation.components.SkeletonBox
 import com.popsta.watchit.presentation.components.TitlePreviews
 import com.popsta.watchit.presentation.components.bottomContentPadding
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.presentation.lists.AddToListSheet
 import com.popsta.watchit.ui.theme.ArtworkBehindStatusBar
-import com.popsta.watchit.ui.theme.LocalAmoledBlack
+import com.popsta.watchit.ui.theme.BadgeShape
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -164,7 +159,6 @@ fun DetailsScreen(
     val latestEpisode by viewModel.latestEpisode.collectAsState()
     var showAllEpisodes by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val titleArt by viewModel.titleArt.collectAsState()
     // What the tapped card knew: enough for a first frame while the rest is on its way.
     val preview = remember { TitlePreviews.find(mediaType, viewModel.animeId) }
     val origin by rememberSaveable { mutableStateOf(preview?.origin) }
@@ -199,21 +193,8 @@ fun DetailsScreen(
 
     ArtworkTheme(poster ?: backdrop) {
         val background = MaterialTheme.colorScheme.background
-        val glow = lerp(background, MaterialTheme.colorScheme.primaryContainer, if (LocalAmoledBlack.current) 0.28f else 0.55f)
-        val heroHeight = detailsHeroHeight
-        val wash: DrawScope.() -> Unit = {
-            // The poster's colour, strongest behind the title and gone by the episodes.
-            val hero = heroHeight.toPx()
-            val end = hero + 560.dp.toPx()
-            val top = when (listState.firstVisibleItemIndex) {
-                0 -> -listState.firstVisibleItemScrollOffset.toFloat()
-                else -> listState.layoutInfo.visibleItemsInfo.firstOrNull()?.let { it.offset - end * 0.75f } ?: -end
-            }
-            if (top + end > 0f) {
-                drawRect(Brush.verticalGradient(0f to glow, hero / end to glow, 1f to glow.copy(alpha = 0f), startY = top, endY = top + end))
-            }
-        }
-        ShareTint(wash)
+        // The rail beside the page carries on its colour.
+        ShareTint { drawRect(background) }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -228,7 +209,6 @@ fun DetailsScreen(
                     clip = pullToClose.distance > 0f
                 }
                 .background(background)
-                .drawBehind(wash)
         ) {
             val state = uiState
             if (name == null) {
@@ -279,7 +259,7 @@ fun DetailsScreen(
                                 watchedBusy = titleWatchedBusy,
                                 onToggleWatched = { if (titleWatched) confirmUnwatched = true else viewModel.setTitleWatched(true) },
                                 onTrailer = trailers.firstOrNull()?.let { video -> { playTrailer(video) } },
-                                modifier = Modifier.padding(top = 18.dp)
+                                modifier = Modifier.padding(top = 12.dp)
                             )
                             // Long-press is invisible, and a film has no other way to the list of sources.
                             if (isMovie && activeDownloads == 0 && !movieDone) {
@@ -310,11 +290,9 @@ fun DetailsScreen(
                                 name = name,
                                 posterPath = poster,
                                 backdropPath = backdrop,
-                                art = titleArt,
                                 details = details,
                                 isMovie = isMovie,
                                 origin = origin,
-                                wide = wide,
                                 scrolled = { if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat() else 0f }
                             )
                         }
@@ -334,7 +312,7 @@ fun DetailsScreen(
                                     }
                                 } else {
                                     item(key = "main") { main(details, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
-                                    item(key = "about") { about(details, Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) }
+                                    item(key = "about") { about(details, Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp)) }
                                 }
                                 val next = details.nextEpisodeToAir?.takeIf { !isMovie && it.airDate != null }
                                 if (next != null || remindable || reminderSet) {
@@ -521,7 +499,7 @@ private fun LazyListScope.episodeItems(
         items(4, key = { "episode-loading:$it" }) {
             SkeletonBox(
                 Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().height(if (it == 0) 260.dp else 98.dp).then(swipe()),
-                shape = RoundedCornerShape(28.dp)
+                shape = RoundedCornerShape(20.dp)
             )
         }
         return
@@ -540,7 +518,7 @@ private fun LazyListScope.episodeItems(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-                FilledTonalButton(onClick = { viewModel.loadSeason(failed) }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_try_again)) }
+                FilledTonalButton(onClick = { viewModel.loadSeason(failed) }, shapes = buttonShapes()) { Text(stringResource(R.string.action_try_again)) }
             }
         }
         return
@@ -591,7 +569,7 @@ private fun LazyListScope.episodeItems(
         item(key = "all-episodes") {
             FilledTonalButton(
                 onClick = onShowAll,
-                shapes = ButtonDefaults.shapesFor(64.dp),
+                shapes = buttonShapes(),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).widthIn(max = 720.dp).fillMaxWidth().heightIn(min = 64.dp)
             ) {
                 Text(stringResource(R.string.episodes_all, episodes.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -682,38 +660,28 @@ private fun rememberPullToClose(onClose: () -> Unit): PullToClose {
 
 // region Rails & info
 
-/** Portraits in a run of different shapes, so a row of faces doesn't read as a row of buttons. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** Who is in it: a portrait each, with their name and their part under it. */
 @Composable
 private fun CastRail(cast: List<CastDto>, onOpenPerson: (Int) -> Unit) {
-    val shapes = listOf(
-        MaterialShapes.Cookie9Sided.toShape(),
-        MaterialShapes.Circle.toShape(),
-        MaterialShapes.Cookie6Sided.toShape(),
-        MaterialShapes.Square.toShape(),
-        MaterialShapes.Cookie12Sided.toShape(),
-        MaterialShapes.Gem.toShape()
-    )
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        itemsIndexed(cast, key = { _, person -> person.id }) { index, person ->
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        items(cast, key = { it.id }) { person ->
             val interaction = remember { MutableInteractionSource() }
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .width(112.dp)
+                    .width(100.dp)
                     .squish(interaction)
                     .clickable(interaction, indication = null, onClickLabel = stringResource(R.string.misc_open_title, person.name)) { onOpenPerson(person.id) }
                     .semantics(mergeDescendants = true) {}
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(104.dp).clip(shapes[index % shapes.size]).background(MaterialTheme.colorScheme.secondaryContainer)
+                    modifier = Modifier.fillMaxWidth().aspectRatio(0.8f).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
                 ) {
                     if (person.profilePath == null) {
                         Text(
                             person.name.split(' ').mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString(""),
                             style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
@@ -732,7 +700,6 @@ private fun CastRail(cast: List<CastDto>, onOpenPerson: (Int) -> Unit) {
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 person.role?.let {
@@ -762,7 +729,7 @@ private fun TrailerRail(trailers: List<VideoDto>, onPlay: (VideoDto) -> Unit) {
                     .squish(interaction)
                     .clickable(interaction, indication = null, onClickLabel = stringResource(R.string.trailer_play, video.name)) { onPlay(video) }
             ) {
-                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
                     AsyncImage(
                         model = "https://img.youtube.com/vi/${video.key}/hqdefault.jpg",
                         contentDescription = null,
@@ -770,7 +737,7 @@ private fun TrailerRail(trailers: List<VideoDto>, onPlay: (VideoDto) -> Unit) {
                         modifier = Modifier.fillMaxSize()
                     )
                     Surface(
-                        shape = MaterialShapes.Cookie9Sided.toShape(),
+                        shape = BadgeShape,
                         color = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.align(Alignment.Center).size(56.dp)
@@ -870,7 +837,7 @@ private fun DetailsError(onRetry: () -> Unit, modifier: Modifier = Modifier) {
         body = stringResource(R.string.details_error_body),
         modifier = modifier,
         action = {
-            Button(onClick = onRetry, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 56.dp)) {
+            Button(onClick = onRetry, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.action_try_again), style = MaterialTheme.typography.titleMedium)
             }
         }
@@ -934,7 +901,14 @@ internal fun formatRuntime(minutes: Int): String =
 @Composable
 private fun DetailsSkeleton() {
     Column(Modifier.fillMaxSize()) {
-        SkeletonBox(Modifier.fillMaxWidth().height(detailsHeroHeight), shape = RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
+        SkeletonBox(Modifier.fillMaxWidth().height(detailsBackdropHeight), shape = RectangleShape)
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            SkeletonBox(Modifier.width(detailsPosterWidth).aspectRatio(0.68f), shape = RoundedCornerShape(14.dp))
+            Column(Modifier.padding(top = 14.dp)) {
+                SkeletonBox(Modifier.size(width = 180.dp, height = 26.dp), shape = RoundedCornerShape(8.dp))
+                SkeletonBox(Modifier.padding(top = 12.dp).size(width = 120.dp, height = 14.dp), shape = RoundedCornerShape(8.dp))
+            }
+        }
         DetailsBodySkeleton()
     }
 }
@@ -943,22 +917,15 @@ private fun DetailsSkeleton() {
 @Composable
 private fun DetailsBodySkeleton() {
     Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
-        SkeletonBox(Modifier.fillMaxWidth().height(80.dp), shape = CircleShape)
-        Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth().padding(top = 22.dp)) {
-            repeat(4) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    SkeletonBox(Modifier.size(60.dp), shape = CircleShape)
-                    SkeletonBox(Modifier.padding(top = 10.dp).size(width = 48.dp, height = 12.dp), shape = CircleShape)
-                }
-            }
-        }
+        SkeletonBox(Modifier.fillMaxWidth().height(60.dp), shape = RoundedCornerShape(16.dp))
+        SkeletonBox(Modifier.padding(top = 12.dp).fillMaxWidth().height(76.dp), shape = RoundedCornerShape(20.dp))
         repeat(4) { line ->
             SkeletonBox(Modifier.padding(top = if (line == 0) 32.dp else 12.dp).fillMaxWidth(if (line == 3) 0.55f else 1f).height(14.dp), shape = CircleShape)
         }
     }
 }
 
-/** From here Details uses the backdrop hero; below it, the phone layout. */
+/** From here the text stands beside the buttons; below it, under them. */
 private val WIDE_MIN_WIDTH = 600.dp
 
 /** Episode cards go two to a row from here. */

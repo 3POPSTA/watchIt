@@ -55,7 +55,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
@@ -107,6 +106,8 @@ import com.popsta.watchit.presentation.components.LibraryEmptyState
 import com.popsta.watchit.presentation.components.LocalRowDrag
 import com.popsta.watchit.presentation.components.RowDrag
 import com.popsta.watchit.presentation.components.SkeletonBox
+import com.popsta.watchit.presentation.components.buttonShapes
+import com.popsta.watchit.presentation.components.iconButtonShapes
 import kotlinx.coroutines.launch
 
 /** The parts of the Sources screen, and where a link into it can land. */
@@ -197,9 +198,9 @@ fun MarketplaceScreen(
             title = { Text(stringResource(R.string.store_remove_title, repo.name)) },
             text = { Text(if (yours == 0) stringResource(R.string.store_remove_none) else pluralStringResource(R.plurals.store_remove_body, yours, yours)) },
             confirmButton = {
-                Button(onClick = { viewModel.removeRepo(repo.id); removing = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_remove)) }
+                Button(onClick = { viewModel.removeRepo(repo.id); removing = null }, shapes = buttonShapes()) { Text(stringResource(R.string.action_remove)) }
             },
-            dismissButton = { TextButton(onClick = { removing = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { removing = null }, shapes = buttonShapes()) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }
@@ -217,7 +218,7 @@ private fun SourcesHeader(page: SourcesPage, busy: Boolean, onBack: () -> Unit, 
         Row(verticalAlignment = Alignment.CenterVertically) {
             ExpressiveBackButton(onClick = onBack)
             Box(Modifier.weight(1f))
-            FilledTonalIconButton(onClick = onRefresh, enabled = !busy, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(48.dp)) {
+            FilledTonalIconButton(onClick = onRefresh, enabled = !busy, shapes = iconButtonShapes(), modifier = Modifier.size(48.dp)) {
                 if (busy) LoadingIndicator(Modifier.size(28.dp), color = LocalContentColor.current)
                 else Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.sources_refresh))
             }
@@ -225,7 +226,7 @@ private fun SourcesHeader(page: SourcesPage, busy: Boolean, onBack: () -> Unit, 
         Text(
             stringResource(R.string.sources_title),
             style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 20.dp).semantics { heading() }
         )
         Text(
@@ -240,7 +241,7 @@ private fun SourcesHeader(page: SourcesPage, busy: Boolean, onBack: () -> Unit, 
 
 @Composable
 private fun Heading(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, modifier = modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() })
+    Text(text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() })
 }
 
 // endregion
@@ -258,7 +259,7 @@ private fun LazyGridScope.mine(
     if (sources.isEmpty()) {
         if (state.catalog.extensions.isNotEmpty()) wide("none") {
             LibraryEmptyState(Icons.Default.Storefront, stringResource(R.string.sources_none), stringResource(R.string.st_source_install_note)) {
-                Button(onClick = onFind, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_browse_marketplace), fontWeight = FontWeight.Bold) }
+                Button(onClick = onFind, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_browse_marketplace), fontWeight = FontWeight.Bold) }
             }
         } else skeleton()
         return
@@ -322,7 +323,7 @@ private fun LazyGridScope.mine(
 }
 
 private fun LazyGridScope.skeleton() = items(4, key = { "waiting-$it" }, span = { GridItemSpan(maxLineSpan) }) {
-    SkeletonBox(Modifier.fillMaxWidth().padding(bottom = 10.dp).height(112.dp), RoundedCornerShape(28.dp))
+    SkeletonBox(Modifier.fillMaxWidth().padding(bottom = 10.dp).height(112.dp), RoundedCornerShape(20.dp))
 }
 
 // endregion
@@ -338,7 +339,7 @@ private fun LazyGridScope.find(
     if (state.catalog.extensions.isEmpty()) {
         if (state.catalog.isSyncing) skeleton() else wide("no-list") {
             LibraryEmptyState(Icons.Default.Storefront, stringResource(R.string.st_no_catalog), stringResource(R.string.store_no_list_body)) {
-                Button(onClick = viewModel::refresh, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_try_again), fontWeight = FontWeight.Bold) }
+                Button(onClick = viewModel::refresh, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_try_again), fontWeight = FontWeight.Bold) }
             }
         }
         return
@@ -349,10 +350,10 @@ private fun LazyGridScope.find(
     if (working.isEmpty()) wide("nothing") {
         when {
             state.isFiltered -> LibraryEmptyState(Icons.Default.Search, stringResource(R.string.er_nothing_matches), stringResource(R.string.store_nothing_body)) {
-                FilledTonalButton(onClick = { viewModel.setQuery(""); viewModel.clearTag() }, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.store_show_all), fontWeight = FontWeight.Bold) }
+                FilledTonalButton(onClick = { viewModel.setQuery(""); viewModel.clearTag() }, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.store_show_all), fontWeight = FontWeight.Bold) }
             }
             else -> LibraryEmptyState(Icons.Default.DoneAll, stringResource(R.string.store_have_all), stringResource(R.string.store_have_all_body)) {
-                Button(onClick = onCollections, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.sources_add), fontWeight = FontWeight.Bold) }
+                Button(onClick = onCollections, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.sources_add), fontWeight = FontWeight.Bold) }
             }
         }
     }
@@ -393,7 +394,7 @@ private fun FindTools(state: MarketplaceUiState, viewModel: MarketplaceViewModel
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = if (state.query.isEmpty()) null else {
                     {
-                        IconButton(onClick = { viewModel.setQuery("") }, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(onClick = { viewModel.setQuery("") }, shapes = iconButtonShapes()) {
                             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_clear_search))
                         }
                     }
@@ -406,13 +407,13 @@ private fun FindTools(state: MarketplaceUiState, viewModel: MarketplaceViewModel
                 modifier = Modifier.weight(1f)
             )
             Box {
-                FilledTonalIconButton(onClick = { sorting = true }, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(56.dp)) {
+                FilledTonalIconButton(onClick = { sorting = true }, shapes = iconButtonShapes(), modifier = Modifier.size(56.dp)) {
                     Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.cd_sort_by, stringResource(state.sort.labelRes)))
                 }
-                DropdownMenu(expanded = sorting, onDismissRequest = { sorting = false }, shape = RoundedCornerShape(24.dp)) {
+                DropdownMenu(expanded = sorting, onDismissRequest = { sorting = false }, shape = RoundedCornerShape(18.dp)) {
                     MarketplaceSort.entries.forEach { sort ->
                         DropdownMenuItem(
-                            text = { Text(stringResource(sort.labelRes), fontWeight = if (sort == state.sort) FontWeight.Black else null) },
+                            text = { Text(stringResource(sort.labelRes), fontWeight = if (sort == state.sort) FontWeight.Bold else null) },
                             onClick = {
                                 viewModel.setSort(sort)
                                 sorting = false
@@ -482,7 +483,7 @@ private fun LazyGridScope.collections(state: MarketplaceUiState, viewModel: Mark
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(horizontal = 8.dp, vertical = 20.dp)) {
             Icon(Icons.Default.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Column {
-                Text(stringResource(R.string.st_repo_data_note), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                Text(stringResource(R.string.st_repo_data_note), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.st_repo_data_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -505,14 +506,14 @@ private fun AddCollection(viewModel: MarketplaceViewModel) {
         }
     }
     Surface(
-        shape = RoundedCornerShape(36.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(20.dp)) {
             Column {
-                Text(stringResource(R.string.store_add_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+                Text(stringResource(R.string.store_add_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.store_add_body), style = MaterialTheme.typography.bodyLarge)
             }
             TextField(
@@ -527,7 +528,7 @@ private fun AddCollection(viewModel: MarketplaceViewModel) {
                                 link = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
                             }
                         },
-                        shapes = IconButtonDefaults.shapes()
+                        shapes = iconButtonShapes()
                     ) {
                         if (link.isNotEmpty()) Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_clear))
                         else Icon(Icons.Default.ContentPaste, contentDescription = stringResource(R.string.store_paste))
@@ -544,7 +545,7 @@ private fun AddCollection(viewModel: MarketplaceViewModel) {
                 onClick = add,
                 enabled = link.isNotBlank() && !adding,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary),
-                shapes = ButtonDefaults.shapes(),
+                shapes = buttonShapes(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             ) {
                 if (adding) LoadingIndicator(Modifier.padding(end = 8.dp).size(28.dp), color = LocalContentColor.current)

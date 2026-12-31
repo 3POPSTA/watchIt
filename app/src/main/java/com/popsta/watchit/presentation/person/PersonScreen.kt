@@ -24,12 +24,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,8 +43,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.popsta.watchit.data.images.TmdbImages
 import com.popsta.watchit.R
+import com.popsta.watchit.data.images.TmdbImages
 import com.popsta.watchit.data.remote.model.AnimeDto
 import com.popsta.watchit.data.remote.model.PersonDto
 import com.popsta.watchit.presentation.components.ExpressiveBackButton
@@ -55,9 +52,11 @@ import com.popsta.watchit.presentation.components.LibraryEmptyState
 import com.popsta.watchit.presentation.components.PosterCard
 import com.popsta.watchit.presentation.components.SkeletonBox
 import com.popsta.watchit.presentation.components.bottomContentPadding
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.byWidth
 import com.popsta.watchit.presentation.components.isCompactWidth
 import com.popsta.watchit.presentation.details.Overview
+import com.popsta.watchit.ui.theme.BadgeShape
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -85,7 +84,7 @@ fun PersonScreen(
                 title = stringResource(R.string.details_error_title),
                 body = stringResource(R.string.details_error_body),
                 modifier = Modifier.align(Alignment.Center),
-                action = { Button(onClick = viewModel::load, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_try_again)) } }
+                action = { Button(onClick = viewModel::load, shapes = buttonShapes()) { Text(stringResource(R.string.action_try_again)) } }
             )
 
             is PersonUiState.Success -> LazyVerticalGrid(
@@ -103,7 +102,7 @@ fun PersonScreen(
                         Text(
                             text = stringResource(R.string.person_seen_in),
                             style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .padding(top = 8.dp)
                                 .semantics { heading() }
@@ -173,7 +172,7 @@ private fun PersonPhoto(person: PersonDto, size: androidx.compose.ui.unit.Dp) {
         alignment = Alignment.TopCenter,
         modifier = Modifier
             .size(size)
-            .clip(MaterialShapes.Cookie9Sided.toShape())
+            .clip(BadgeShape)
             .background(MaterialTheme.colorScheme.primaryContainer)
     )
 }
@@ -184,7 +183,7 @@ private fun PersonText(person: PersonDto, centered: Boolean) {
     Text(
         text = person.name,
         style = MaterialTheme.typography.displaySmall,
-        fontWeight = FontWeight.Black,
+        fontWeight = FontWeight.Bold,
         textAlign = align,
         modifier = Modifier.semantics { heading() }
     )
@@ -211,7 +210,7 @@ private fun PersonSkeleton() {
         SkeletonBox(Modifier.size(width = 220.dp, height = 32.dp), shape = CircleShape)
         SkeletonBox(Modifier.size(width = 150.dp, height = 14.dp), shape = CircleShape)
         Row(Modifier.padding(top = 40.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            repeat(3) { SkeletonBox(Modifier.weight(1f).aspectRatio(0.68f), shape = RoundedCornerShape(22.dp)) }
+            repeat(3) { SkeletonBox(Modifier.weight(1f).aspectRatio(0.68f), shape = RoundedCornerShape(14.dp)) }
         }
     }
 }

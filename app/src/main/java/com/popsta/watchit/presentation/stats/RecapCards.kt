@@ -20,17 +20,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +60,7 @@ import coil3.request.allowHardware
 import com.popsta.watchit.R
 import com.popsta.watchit.data.images.TmdbImages
 import com.popsta.watchit.presentation.components.ArtworkTheme
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.glossy
 import com.popsta.watchit.presentation.components.rememberTilt
 import java.io.File
@@ -105,7 +104,7 @@ internal fun RecapCards(state: StatsUiState, modifier: Modifier = Modifier) {
                         scaleX = 1f - 0.06f * away
                         scaleY = 1f - 0.06f * away
                     }
-                    .glossy(tilt.takeIf { index == pager.currentPage }, RoundedCornerShape(48.dp))
+                    .glossy(tilt.takeIf { index == pager.currentPage }, RoundedCornerShape(28.dp))
                     .fillMaxWidth()
                     .height(420.dp)
                     // Recorded as it is drawn, so sharing sends exactly what is on screen.
@@ -136,7 +135,7 @@ internal fun RecapCards(state: StatsUiState, modifier: Modifier = Modifier) {
                 }
             },
             enabled = !sharing,
-            shapes = ButtonDefaults.shapes(),
+            shapes = buttonShapes(),
             modifier = Modifier.padding(top = 16.dp).heightIn(min = 52.dp)
         ) {
             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -159,12 +158,12 @@ private suspend fun sharePicture(context: Context, picture: Bitmap, chooser: Str
 
 @Composable
 private fun RecapCard(color: Color, content: Color, body: @Composable BoxScope.() -> Unit) {
-    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(48.dp)).background(color).semantics(mergeDescendants = true) {}) {
+    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).background(color).semantics(mergeDescendants = true) {}) {
         body()
         Text(
             stringResource(R.string.app_name),
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             color = content.copy(alpha = 0.7f),
             modifier = Modifier.align(Alignment.BottomEnd).padding(28.dp).clearAndSetSemantics { }
         )
@@ -177,7 +176,7 @@ private fun TimeCard(state: StatsUiState) {
     val scheme = MaterialTheme.colorScheme
     val minutes = state.watchedMs / 60_000L
     RecapCard(scheme.primary, scheme.onPrimary) {
-        Box(Modifier.align(Alignment.TopEnd).offset(x = 70.dp, y = (-60).dp).size(260.dp).clip(MaterialShapes.Sunny.toShape()).background(scheme.primaryContainer))
+        Box(Modifier.align(Alignment.TopEnd).offset(x = 70.dp, y = (-60).dp).size(260.dp).clip(CircleShape).background(scheme.primaryContainer))
         Column(Modifier.align(Alignment.BottomStart).padding(28.dp).padding(bottom = 36.dp)) {
             Text(stringResource(R.string.recap_time_title), style = MaterialTheme.typography.titleLarge, color = scheme.onPrimary)
             Text(
@@ -187,7 +186,7 @@ private fun TimeCard(state: StatsUiState) {
                     else -> stringResource(R.string.recap_minutes, minutes)
                 },
                 style = MaterialTheme.typography.displayLarge,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 color = scheme.onPrimary
             )
             // Two hours is about what an average film takes.
@@ -214,7 +213,7 @@ private fun FavouriteCard(title: TitleTime) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.3f to Color.Transparent, 1f to scheme.scrim.copy(alpha = 0.92f))))
             Column(Modifier.align(Alignment.BottomStart).padding(28.dp).padding(bottom = 36.dp)) {
                 Text(stringResource(R.string.recap_favourite), style = MaterialTheme.typography.titleLarge, color = Color.White)
-                Text(title.title, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(title.title, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(watchedFor(title.watchedMs), style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.85f), modifier = Modifier.padding(top = 6.dp))
             }
         }
@@ -226,10 +225,10 @@ private fun FavouriteCard(title: TitleTime) {
 private fun GenreCard(genres: List<GenreTime>) {
     val scheme = MaterialTheme.colorScheme
     RecapCard(scheme.tertiaryContainer, scheme.onTertiaryContainer) {
-        Box(Modifier.align(Alignment.TopStart).offset(x = (-50).dp, y = (-50).dp).size(230.dp).clip(MaterialShapes.Flower.toShape()).background(scheme.tertiary))
+        Box(Modifier.align(Alignment.TopStart).offset(x = (-50).dp, y = (-50).dp).size(230.dp).clip(CircleShape).background(scheme.tertiary))
         Column(Modifier.align(Alignment.BottomStart).padding(28.dp).padding(bottom = 36.dp)) {
             Text(stringResource(R.string.recap_genre), style = MaterialTheme.typography.titleLarge, color = scheme.onTertiaryContainer)
-            Text(genres.first().name, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Black, color = scheme.onTertiaryContainer, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(genres.first().name, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = scheme.onTertiaryContainer, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val others = genres.drop(1).take(2).map { it.name }
             if (others.size == 2) {
                 Text(
@@ -248,7 +247,7 @@ private fun GenreCard(genres: List<GenreTime>) {
 private fun CountsCard(state: StatsUiState) {
     val scheme = MaterialTheme.colorScheme
     RecapCard(scheme.secondaryContainer, scheme.onSecondaryContainer) {
-        Box(Modifier.align(Alignment.CenterEnd).offset(x = 90.dp).size(280.dp).clip(MaterialShapes.Cookie12Sided.toShape()).background(scheme.surface.copy(alpha = 0.5f)))
+        Box(Modifier.align(Alignment.CenterEnd).offset(x = 90.dp).size(280.dp).clip(CircleShape).background(scheme.surface.copy(alpha = 0.5f)))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.align(Alignment.TopStart).padding(28.dp)) {
             Count(state.episodes, stringResource(R.string.recap_episodes))
             Count(state.movies, stringResource(R.string.recap_movies))
@@ -260,7 +259,7 @@ private fun CountsCard(state: StatsUiState) {
 @Composable
 private fun Count(value: Int, label: String) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("$value", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSecondaryContainer)
+        Text("$value", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
         Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(bottom = 8.dp))
     }
 }

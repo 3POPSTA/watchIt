@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -72,6 +71,7 @@ import androidx.media3.common.Player
 import coil3.compose.AsyncImage
 import com.popsta.watchit.R
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.player.session.CastAudioOption
 import com.popsta.watchit.presentation.player.session.CastError
 import com.popsta.watchit.presentation.player.session.CastStreamOptions
@@ -305,11 +305,11 @@ private fun CastProblem(problem: CastError, onRetry: () -> Unit, onChooseSource:
             modifier = Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), modifier = Modifier.padding(top = 8.dp)) {
-            Button(onClick = onRetry, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
+            Button(onClick = onRetry, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_retry))
             }
             if (onChooseSource != null && problem.fromStream) {
-                FilledTonalButton(onClick = onChooseSource, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
+                FilledTonalButton(onClick = onChooseSource, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.player_other_source))
                 }
             }
@@ -350,7 +350,7 @@ internal fun LittleTv(artworkUrl: String?, on: Boolean, modifier: Modifier = Mod
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.9f)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .background(frame)
                 .padding(4.dp)
                 .clip(RoundedCornerShape(10.dp))

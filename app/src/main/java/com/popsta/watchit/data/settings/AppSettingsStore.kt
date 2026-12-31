@@ -49,10 +49,10 @@ enum class AutoDeleteWatched(val delayMs: Long) {
 
 /** How the phone's tab bar is drawn. Tablets always use the side rail. */
 enum class NavBarStyle {
-    /** The expressive toolbar floating above the content, with drag-to-switch. */
+    /** A bar floating above the content, which folds away as lists scroll. */
     FLOATING,
 
-    /** A standard navigation bar docked to the bottom edge, with labels under the icons. */
+    /** A bar joined to the bottom edge, always there. */
     DOCKED
 }
 
@@ -98,7 +98,7 @@ data class AppSettings(
      * content may sit beside or under the camera cutout. See applyAppWindowChrome.
      */
     val ignoreSafeAreas: Boolean = false,
-    val navBarStyle: NavBarStyle = NavBarStyle.FLOATING,
+    val navBarStyle: NavBarStyle = NavBarStyle.DOCKED,
     val dnsProvider: DnsProvider = DnsProvider.ADGUARD,
     val wifiOnlyDownloads: Boolean = false,
     /** Seconds per double-tap or seek button press. */
@@ -448,7 +448,7 @@ class AppSettingsStore @Inject constructor(
         const val KEY_DYNAMIC_COLOR = "app_dynamic_color"
         const val KEY_AMOLED_BLACK = "app_amoled_black"
         const val KEY_IGNORE_SAFE_AREAS = "app_ignore_safe_areas"
-        const val KEY_NAV_BAR_STYLE = "app_nav_bar_style"
+        const val KEY_NAV_BAR_STYLE = "app_nav_bar_style_2"
         const val KEY_DNS = "app_dns_provider"
         const val KEY_WIFI_ONLY = "app_wifi_only_downloads"
         const val KEY_SEEK_STEP = "app_seek_step_seconds"

@@ -128,7 +128,7 @@ fun VideoShaderSettingsScreen(
                     Text(
                         stringResource(R.string.sp_video_shaders),
                         style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() }
                     )
                 }
@@ -165,7 +165,7 @@ private fun LookCaption(look: VideoShaderCustomization, on: Boolean, nextVideo: 
                 Text(
                     stringResource(preset?.titleRes ?: R.string.look_off),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     stringResource(

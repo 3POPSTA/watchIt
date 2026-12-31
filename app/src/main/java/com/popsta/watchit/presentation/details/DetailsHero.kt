@@ -9,13 +9,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
@@ -35,7 +38,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -44,9 +50,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -54,92 +60,115 @@ import coil3.compose.AsyncImage
 import com.popsta.watchit.R
 import com.popsta.watchit.data.images.TmdbImages
 import com.popsta.watchit.data.remote.model.AnimeDetailsDto
-import com.popsta.watchit.data.repository.TitleArt
 import com.popsta.watchit.domain.model.BrowseGenre
 import com.popsta.watchit.presentation.components.ExpressiveMotion
-import com.popsta.watchit.presentation.components.MeltingArtwork
-import com.popsta.watchit.presentation.components.TitleLogo
 import com.popsta.watchit.presentation.components.floating
-import com.popsta.watchit.presentation.components.onArtwork
+import com.popsta.watchit.presentation.components.iconButtonShapes
 import com.popsta.watchit.presentation.components.rememberTilt
 import com.popsta.watchit.presentation.components.sharedArtwork
+import com.popsta.watchit.presentation.home.HERO_ORIGIN
 import com.popsta.watchit.ui.theme.ExpressiveShapes
 import java.util.Locale
 
-/** Leaves the Play button and the actions on the first screen of a phone. */
-internal val detailsHeroHeight: Dp
+/** How tall the picture across the top is. */
+internal val detailsBackdropHeight: Dp
     @Composable get() {
         val config = LocalConfiguration.current
-        val height = config.screenHeightDp.dp
-        return if (config.screenWidthDp < 600) minOf(height * 0.64f, config.screenWidthDp.dp * 1.5f) else (height * 0.62f).coerceIn(320.dp, 580.dp)
+        return if (config.screenWidthDp < 600) config.screenWidthDp.dp * 0.68f else (config.screenHeightDp.dp * 0.46f).coerceIn(240.dp, 420.dp)
     }
 
+/** How far the page's own sheet comes up over the foot of the picture, and the poster above the sheet. */
+private val SheetOverlap = 28.dp
+private val PosterRise = 60.dp
+
+internal val detailsPosterWidth: Dp
+    @Composable get() = if (LocalConfiguration.current.screenWidthDp < 600) 116.dp else 156.dp
+
 /**
- * The artwork with the title in its own lettering. It needs only what the tapped card knew, so it is
- * on screen from the first frame; [details] fills in the facts when they arrive.
+ * A wide picture across the top, the page as a sheet laid over its foot, and the poster standing on the
+ * edge between them beside the name. It needs only what the tapped card knew, so it is on screen from
+ * the first frame; [details] fills in the facts when they arrive.
  */
 @Composable
 internal fun DetailsHero(
     name: String,
     posterPath: String?,
     backdropPath: String?,
-    art: TitleArt?,
     details: AnimeDetailsDto?,
     isMovie: Boolean,
     origin: String?,
-    wide: Boolean,
     scrolled: () -> Float
 ) {
     val tilt = rememberTilt()
-    Box(Modifier.fillMaxWidth().height(detailsHeroHeight)) {
-        MeltingArtwork(
-            modifier = Modifier.fillMaxSize().sharedArtwork(origin, RectangleShape),
-            meltFrom = if (wide) 0.3f else 0.46f
+    val backdropHeight = detailsBackdropHeight
+    val scrim = MaterialTheme.colorScheme.scrim
+    val page = MaterialTheme.colorScheme.background
+    // A picture that set off from Home's feature card is a wide one; from anywhere else it is a poster.
+    val fromFeature = origin?.startsWith(HERO_ORIGIN) == true
+    Box(Modifier.fillMaxWidth().clipToBounds()) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(backdropHeight)
+                .sharedArtwork(origin.takeIf { fromFeature }, RectangleShape)
+                .clipToBounds()
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
         ) {
-            val drift = Modifier.fillMaxSize().graphicsLayer { translationY = scrolled() * 0.4f }.floating(tilt)
-            // The picture from the card is already in memory; the large one fades in over it.
+            AsyncImage(
+                model = TmdbImages.url("w1280", backdropPath ?: posterPath),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = if (backdropPath != null) Alignment.Center else Alignment.TopCenter,
+                modifier = Modifier.fillMaxSize().graphicsLayer { translationY = scrolled() * 0.35f }.floating(tilt)
+            )
+            // Keeps the clock and the buttons at the top readable over a bright picture.
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to scrim.copy(alpha = 0.5f), 0.45f to Color.Transparent)))
+        }
+        Box(
+            Modifier
+                .matchParentSize()
+                .padding(top = backdropHeight - SheetOverlap)
+                .background(page, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .padding(start = 16.dp, end = 16.dp, top = backdropHeight - SheetOverlap - PosterRise)
+                .widthIn(max = 840.dp)
+                .fillMaxWidth()
+        ) {
+            val shape = RoundedCornerShape(14.dp)
             AsyncImage(
                 model = TmdbImages.url("w342", posterPath ?: backdropPath),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                alignment = Alignment.TopCenter,
-                modifier = drift
+                modifier = Modifier
+                    .width(detailsPosterWidth)
+                    .aspectRatio(0.68f)
+                    .sharedArtwork(origin.takeIf { !fromFeature }, shape)
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             )
-            val large = if (wide) backdropPath ?: posterPath else art?.let { it.cleanPosterPath ?: posterPath ?: backdropPath }
-            if (large != null) {
-                AsyncImage(
-                    model = TmdbImages.url(if (wide) "w1280" else "w780", large),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    alignment = Alignment.TopCenter,
-                    modifier = drift
+            Column(Modifier.weight(1f).padding(top = PosterRise + 14.dp)) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { heading() }
                 )
-            }
-        }
-        Column(
-            horizontalAlignment = if (wide) Alignment.Start else Alignment.CenterHorizontally,
-            modifier = Modifier
-                .align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
-                .widthIn(max = 520.dp)
-        ) {
-            TitleLogo(name = name, art = art, centered = !wide)
-            if (details != null) {
-                DetailsFacts(details, isMovie, Modifier.padding(top = 14.dp))
-                details.tagline?.takeIf { it.isNotBlank() }?.let {
+                if (details != null) DetailsFacts(details, isMovie, Modifier.padding(top = 6.dp))
+                details?.tagline?.takeIf { it.isNotBlank() }?.let {
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = onArtwork.copy(alpha = 0.82f),
-                        textAlign = if (wide) TextAlign.Start else TextAlign.Center,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 6.dp)
                     )
                 }
-            } else {
-                // Holds the line's place, so the logo doesn't jump when the facts land.
-                Text("", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 14.dp))
             }
         }
     }
@@ -166,19 +195,19 @@ private fun DetailsFacts(details: AnimeDetailsDto, isMovie: Boolean, modifier: M
         modifier = modifier.semantics(mergeDescendants = true) { contentDescription = spoken }
     ) {
         if (rating != null) {
-            Icon(Icons.Default.Star, contentDescription = null, tint = onArtwork, modifier = Modifier.size(16.dp))
+            Icon(Icons.Default.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
             Text(
                 " $rating" + if (parts.isEmpty()) "" else "  ·  ",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = onArtwork
+                color = MaterialTheme.colorScheme.onBackground
             )
         }
         Text(
             parts.joinToString("  ·  "),
             style = MaterialTheme.typography.labelLarge,
-            color = onArtwork.copy(alpha = 0.88f),
-            maxLines = 1,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -273,7 +302,7 @@ internal fun DetailsTopBar(title: String, shown: () -> Float, onBack: () -> Unit
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
@@ -293,7 +322,7 @@ internal fun DetailsTopBar(title: String, shown: () -> Float, onBack: () -> Unit
 private fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     FilledTonalIconButton(
         onClick = onClick,
-        shapes = IconButtonDefaults.shapes(),
+        shapes = iconButtonShapes(),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.82f),
             contentColor = MaterialTheme.colorScheme.onSurface

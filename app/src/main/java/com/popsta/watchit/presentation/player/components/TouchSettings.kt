@@ -58,21 +58,17 @@ import androidx.compose.material.icons.filled.SlowMotionVideo
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -111,9 +107,12 @@ import com.popsta.watchit.data.settings.CaptionStyleSettings
 import com.popsta.watchit.data.settings.CaptionTextColor
 import com.popsta.watchit.data.settings.VideoShaderPreset
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.buttonShapes
+import com.popsta.watchit.presentation.components.iconButtonShapes
 import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.presentation.player.ServersState
 import com.popsta.watchit.presentation.player.session.SleepTimer
+import com.popsta.watchit.ui.theme.BadgeShape
 import io.github.ivorisnoob.smoothmotion.media3.describe
 import java.util.Date
 import java.util.Locale
@@ -201,14 +200,14 @@ internal fun TouchPanelHeader(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, bottom = 12.dp)
     ) {
-        if (onBack != null) FilledTonalIconButton(onClick = onBack, shapes = IconButtonDefaults.shapes(), modifier = Modifier.padding(end = 8.dp).size(48.dp)) {
+        if (onBack != null) FilledTonalIconButton(onClick = onBack, shapes = iconButtonShapes(), modifier = Modifier.padding(end = 8.dp).size(48.dp)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
         }
         Column(Modifier.weight(1f).padding(start = if (onBack == null) 8.dp else 0.dp)) {
             Text(
                 title,
                 style = if (onBack == null) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() }
@@ -216,7 +215,7 @@ internal fun TouchPanelHeader(
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         actions()
-        if (onClose != null) FilledTonalIconButton(onClick = onClose, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(48.dp)) {
+        if (onClose != null) FilledTonalIconButton(onClick = onClose, shapes = iconButtonShapes(), modifier = Modifier.size(48.dp)) {
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close))
         }
     }
@@ -417,7 +416,7 @@ private fun BoardTile(tile: Tile, flat: Boolean, modifier: Modifier) {
     }
     val words: @Composable (Modifier) -> Unit = { words ->
         Column(words) {
-            Text(tile.value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tile.value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(tile.label, style = MaterialTheme.typography.bodyMedium, color = content.copy(alpha = content.alpha * 0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -492,7 +491,7 @@ internal fun ChoiceCard(
                     Text(
                         title,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = if (selected) FontWeight.Black else FontWeight.Bold,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -532,13 +531,13 @@ internal fun PageNote(title: String, body: String, modifier: Modifier = Modifier
     Surface(
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(20.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(20.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(body, style = MaterialTheme.typography.bodyMedium)
-            if (action != null) FilledTonalButton(onClick = onAction, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp)) { Text(action) }
+            if (action != null) FilledTonalButton(onClick = onAction, shapes = buttonShapes(), modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp)) { Text(action) }
         }
     }
 }
@@ -567,7 +566,7 @@ private fun <T> Dial(
             Text(
                 label(stops[shown]),
                 style = MaterialTheme.typography.displayLarge,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 maxLines = 1
@@ -581,7 +580,7 @@ private fun <T> Dial(
             modifier = Modifier.padding(horizontal = 16.dp)
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
-            FilledTonalIconButton(onClick = { go(current - 1) }, enabled = current > 0, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(56.dp)) {
+            FilledTonalIconButton(onClick = { go(current - 1) }, enabled = current > 0, shapes = iconButtonShapes(), modifier = Modifier.size(56.dp)) {
                 Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.set_less))
             }
             Slider(
@@ -591,11 +590,11 @@ private fun <T> Dial(
                 steps = (stops.size - 2).coerceAtLeast(0),
                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp).semantics { stateDescription = spoken }
             )
-            FilledTonalIconButton(onClick = { go(current + 1) }, enabled = current < stops.lastIndex, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(56.dp)) {
+            FilledTonalIconButton(onClick = { go(current + 1) }, enabled = current < stops.lastIndex, shapes = iconButtonShapes(), modifier = Modifier.size(56.dp)) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.set_more))
             }
         }
-        FilledTonalButton(onClick = { go(normal) }, enabled = current != normal, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp)) {
+        FilledTonalButton(onClick = { go(normal) }, enabled = current != normal, shapes = buttonShapes(), modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp)) {
             Text(stringResource(R.string.set_back_to_normal))
         }
     }
@@ -796,7 +795,7 @@ private fun TimingCard(offsetMs: Long, onChange: (Long) -> Unit, modifier: Modif
         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
         onChange(to)
     }
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
                 Text(stringResource(R.string.sheet_sync_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -807,19 +806,19 @@ private fun TimingCard(offsetMs: Long, onChange: (Long) -> Unit, modifier: Modif
                         else -> stringResource(R.string.sync_earlier, formatOffset(-offsetMs))
                     },
                     style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
-                FilledTonalButton(onClick = { move(offsetMs - SUBTITLE_OFFSET_STEP_MS) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                FilledTonalButton(onClick = { move(offsetMs - SUBTITLE_OFFSET_STEP_MS) }, shapes = buttonShapes(), modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.set_sooner), maxLines = 1)
                 }
-                FilledTonalButton(onClick = { move(offsetMs + SUBTITLE_OFFSET_STEP_MS) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                FilledTonalButton(onClick = { move(offsetMs + SUBTITLE_OFFSET_STEP_MS) }, shapes = buttonShapes(), modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.set_later), maxLines = 1)
                 }
             }
-            if (offsetMs != 0L) FilledTonalButton(onClick = { move(0L) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp)) {
+            if (offsetMs != 0L) FilledTonalButton(onClick = { move(0L) }, shapes = buttonShapes(), modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_reset))
             }
         }
@@ -828,9 +827,9 @@ private fun TimingCard(offsetMs: Long, onChange: (Long) -> Unit, modifier: Modif
 
 @Composable
 private fun LookCard(style: CaptionStyleSettings, onClick: () -> Unit, modifier: Modifier) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier.fillMaxWidth()) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(10.dp)) {
-            Box(Modifier.size(96.dp, 60.dp).clip(RoundedCornerShape(20.dp)).background(scene()), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(96.dp, 60.dp).clip(RoundedCornerShape(14.dp)).background(scene()), contentAlignment = Alignment.Center) {
                 CaptionText(text = "Aa", style = style, fontSize = 20.sp)
             }
             Text(stringResource(R.string.sheet_caption_style), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
@@ -847,7 +846,7 @@ private fun SubtitleLookPage(settings: CaptionStyleSettings, onChange: (CaptionS
     // Stays in sight while the choices scroll under it.
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).fillMaxWidth().height(124.dp).clip(RoundedCornerShape(28.dp)).background(scene()).padding(12.dp)
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).fillMaxWidth().height(124.dp).clip(RoundedCornerShape(20.dp)).background(scene()).padding(12.dp)
     ) { CaptionText(text = stringResource(R.string.pf_where_going), style = settings, fontSize = settings.textSizeSp.sp) }
     ScrollingPage(spacing = 4) {
         LabeledSlider(
@@ -907,7 +906,7 @@ private fun SubtitleLookPage(settings: CaptionStyleSettings, onChange: (CaptionS
         FilledTonalButton(
             onClick = { onChange(CaptionStyleSettings()) },
             enabled = settings != CaptionStyleSettings(),
-            shapes = ButtonDefaults.shapes(),
+            shapes = buttonShapes(),
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp).heightIn(min = 48.dp)
         ) { Text(stringResource(R.string.set_back_to_normal)) }
     }
@@ -974,7 +973,7 @@ private fun SleepPage(model: PlayerSettingsModel, actions: PlayerSettingsActions
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(84.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(if (timer != null) colors.primary else colors.surfaceContainerHighest)
+            modifier = Modifier.size(84.dp).clip(BadgeShape).background(if (timer != null) colors.primary else colors.surfaceContainerHighest)
         ) { Icon(Icons.Default.Bedtime, contentDescription = null, tint = if (timer != null) colors.onPrimary else colors.onSurfaceVariant, modifier = Modifier.size(38.dp)) }
         Column(Modifier.padding(start = 16.dp)) {
             Text(
@@ -984,7 +983,7 @@ private fun SleepPage(model: PlayerSettingsModel, actions: PlayerSettingsActions
                     is SleepTimer.After -> stringResource(R.string.set_sleep_stops_at, DateFormat.getTimeFormat(context).format(Date(timer.endsAtMs)))
                 },
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Black
+                fontWeight = FontWeight.Bold
             )
             Text(
                 if (timer is SleepTimer.After) androidx.compose.runtime.key(tick) { timer.remainingLabel() } else stringResource(R.string.set_sleep_body),
@@ -1008,7 +1007,7 @@ private fun SleepPage(model: PlayerSettingsModel, actions: PlayerSettingsActions
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.padding(8.dp)) {
                         if (minutes != null) {
-                            Text("$minutes", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+                            Text("$minutes", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.set_minutes), style = MaterialTheme.typography.labelMedium)
                         } else Text(
                             stringResource(if (isMovie) R.string.set_sleep_end else R.string.player_end_of_episode),
@@ -1021,7 +1020,7 @@ private fun SleepPage(model: PlayerSettingsModel, actions: PlayerSettingsActions
             }
         }
     }
-    if (timer != null) Button(onClick = { set(null) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+    if (timer != null) Button(onClick = { set(null) }, shapes = buttonShapes(), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
         Text(stringResource(R.string.set_sleep_off), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
     }
 }

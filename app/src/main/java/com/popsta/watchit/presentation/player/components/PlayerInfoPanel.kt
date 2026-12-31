@@ -41,7 +41,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -81,8 +80,10 @@ import com.popsta.watchit.domain.model.WatchProgress
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.ListSkeleton
 import com.popsta.watchit.presentation.components.PosterCard
+import com.popsta.watchit.presentation.components.ProgressLine
 import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.presentation.details.ActionButton
+import com.popsta.watchit.presentation.details.ActionStrip
 import com.popsta.watchit.presentation.player.NextEpisodeTarget
 import com.popsta.watchit.ui.theme.ExpressiveShapes
 import java.time.LocalDate
@@ -171,7 +172,7 @@ fun PlayerInfoPanel(
                 Text(
                     text = if (isMovie) details?.name.orEmpty() else currentEpisode?.name ?: stringResource(R.string.misc_episode_number, episode),
                     style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
@@ -205,7 +206,7 @@ fun PlayerInfoPanel(
                     Spacer(Modifier.height(20.dp))
                 }
                 // Close together on a wide window rather than spread across it.
-                Row(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+                ActionStrip(Modifier.widthIn(max = 480.dp)) {
                     val (downloadIcon, downloadLabel, busy) = when (download?.status) {
                         DownloadStatus.COMPLETED -> Triple(Icons.Default.DownloadDone, stringResource(R.string.cd_downloaded), false)
                         DownloadStatus.RUNNING -> Triple(Icons.Default.Download, "${download.progress}%", true)
@@ -269,7 +270,7 @@ fun PlayerInfoPanel(
                     Text(
                         text = stringResource(R.string.details_season, season),
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .weight(1f)
                             .semantics { heading() }
@@ -311,7 +312,7 @@ fun PlayerInfoPanel(
                 ) {
                     Text(
                         text = "${ep.episodeNumber}. ${ep.name}",
-                        fontWeight = if (isCurrent) FontWeight.Black else FontWeight.SemiBold,
+                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -324,7 +325,7 @@ fun PlayerInfoPanel(
                     Text(
                         text = stringResource(R.string.details_more_like_this),
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .padding(start = 20.dp, top = queueTopPadding, bottom = 12.dp)
                             .semantics { heading() }
@@ -388,7 +389,7 @@ private fun NextEpisodeCard(target: NextEpisodeTarget, sameSeason: Boolean, fall
                 modifier = Modifier
                     .width(128.dp)
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             )
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
@@ -396,7 +397,7 @@ private fun NextEpisodeCard(target: NextEpisodeTarget, sameSeason: Boolean, fall
                 Text(
                     nextLabel(target, sameSeason),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -445,7 +446,7 @@ internal fun EpisodeThumb(episode: EpisodeDto, progress: WatchProgress?) {
         modifier = Modifier
             .width(112.dp)
             .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
     ) {
         AsyncImage(
@@ -463,7 +464,7 @@ internal fun EpisodeThumb(episode: EpisodeDto, progress: WatchProgress?) {
             ) {
                 Icon(Icons.Default.CheckCircle, contentDescription = stringResource(R.string.details_watched), tint = MaterialTheme.colorScheme.primary)
             }
-            progress != null && progress.fraction > 0f -> LinearWavyProgressIndicator(
+            progress != null && progress.fraction > 0f -> ProgressLine(
                 progress = { progress.fraction },
                 trackColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f),
                 modifier = Modifier

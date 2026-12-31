@@ -29,15 +29,11 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -72,12 +68,15 @@ import com.popsta.watchit.domain.model.WatchProgress
 import com.popsta.watchit.presentation.components.ArtworkTheme
 import com.popsta.watchit.presentation.components.LibraryEmptyState
 import com.popsta.watchit.presentation.components.PosterCard
+import com.popsta.watchit.presentation.components.ProgressLine
 import com.popsta.watchit.presentation.components.ShareTint
 import com.popsta.watchit.presentation.components.ShelfHeader
 import com.popsta.watchit.presentation.components.SkeletonBox
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.byWidth
 import com.popsta.watchit.presentation.components.rememberBackPeek
 import com.popsta.watchit.presentation.components.squish
+import com.popsta.watchit.ui.theme.BadgeShape
 
 /**
  * "I have 40 minutes": what can be watched in the time there is. What is already begun comes first,
@@ -134,7 +133,7 @@ internal fun TimeToSpare(
                     Text(
                         stringResource(R.string.time_question),
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f).semantics { heading() }
                     )
                     CloseButton(onClose)
@@ -193,7 +192,7 @@ private fun LazyListScope.shelves(
         picks.isNotEmpty() -> Unit
         loading -> item(key = "loading") {
             Row(Modifier.padding(start = 16.dp, top = 28.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                repeat(2) { SkeletonBox(Modifier.weight(1f).aspectRatio(0.68f), shape = RoundedCornerShape(28.dp)) }
+                repeat(2) { SkeletonBox(Modifier.weight(1f).aspectRatio(0.68f), shape = RoundedCornerShape(20.dp)) }
             }
         }
         found.failed -> item(key = "failed") {
@@ -201,7 +200,7 @@ private fun LazyListScope.shelves(
                 icon = Icons.Default.CloudOff,
                 title = stringResource(R.string.home_error_title),
                 body = stringResource(R.string.home_error_body),
-                action = { Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_try_again)) } }
+                action = { Button(onClick = onRetry, shapes = buttonShapes()) { Text(stringResource(R.string.action_try_again)) } }
             )
         }
         fitting.isEmpty() -> item(key = "none") {
@@ -237,7 +236,7 @@ private fun PickShelf(row: String, title: String, picks: List<TimedPick>, large:
                             Text(
                                 lengthInWords(pick.minutes),
                                 style = if (large) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                             )
@@ -259,7 +258,7 @@ private fun BegunCard(item: WatchProgress, left: LeftToWatch?, time: Int, onClic
     Surface(
         onClick = onClick,
         interactionSource = interaction,
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = Color.White,
         modifier = modifier.width(byWidth(compact = 304.dp, medium = 340.dp)).aspectRatio(16f / 9f).squish(interaction, 0.975f)
@@ -277,7 +276,7 @@ private fun BegunCard(item: WatchProgress, left: LeftToWatch?, time: Int, onClic
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text(item.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(item.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         text = if (room != null) stringResource(R.string.time_room, room) else item.whereYouAre(),
                         style = MaterialTheme.typography.bodyMedium,
@@ -285,7 +284,7 @@ private fun BegunCard(item: WatchProgress, left: LeftToWatch?, time: Int, onClic
                         overflow = TextOverflow.Ellipsis
                     )
                     if (item.fraction > 0f) {
-                        LinearWavyProgressIndicator(
+                        ProgressLine(
                             progress = { item.fraction },
                             color = MaterialTheme.colorScheme.primaryContainer,
                             trackColor = Color.White.copy(alpha = 0.3f),
@@ -294,7 +293,7 @@ private fun BegunCard(item: WatchProgress, left: LeftToWatch?, time: Int, onClic
                     }
                 }
                 Surface(
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
+                    shape = BadgeShape,
                     color = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(56.dp)

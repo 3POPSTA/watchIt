@@ -74,7 +74,7 @@ fun MeltingArtwork(modifier: Modifier = Modifier, meltFrom: Float = 0.5f, conten
                         }
                 } else {
                     Modifier
-                        .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
+                        .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
                         .drawWithContent {
                             drawContent()
                             drawRect(Brush.verticalGradient(meltFrom to Color.Transparent, 1f to scrim.copy(alpha = 0.86f)))
@@ -107,7 +107,11 @@ fun TitleLogo(
     art: TitleArt?,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.displaySmall,
+    color: Color = onArtwork,
     maxWidth: Dp = 300.dp,
+    maxHeight: Dp = 136.dp,
+    /** The square dp the lettering may cover. */
+    area: Float = LOGO_AREA,
     centered: Boolean = true
 ) {
     val context = LocalContext.current
@@ -129,7 +133,7 @@ fun TitleLogo(
         animationSpec = ExpressiveMotion.finiteEffectsSpec(),
         label = "Title",
         modifier = modifier
-            .heightIn(min = 72.dp)
+            .heightIn(min = minOf(72.dp, maxHeight))
             .semantics(mergeDescendants = true) {
                 contentDescription = name
                 heading()
@@ -139,9 +143,9 @@ fun TitleLogo(
             when (shown) {
                 2 -> {
                     val aspect = art?.logoAspect?.coerceIn(0.4f, 12f) ?: 1f
-                    val idealHeight = sqrt(LOGO_AREA / aspect)
+                    val idealHeight = sqrt(area / aspect)
                     val width = (idealHeight * aspect).coerceAtMost(maxWidth.value)
-                    val height = (width / aspect).coerceAtMost(136f)
+                    val height = (width / aspect).coerceAtMost(maxHeight.value)
                     AsyncImage(
                         model = logo,
                         contentDescription = null,
@@ -155,8 +159,8 @@ fun TitleLogo(
                 1 -> Text(
                     text = name,
                     style = style,
-                    fontWeight = FontWeight.Black,
-                    color = onArtwork,
+                    fontWeight = FontWeight.Bold,
+                    color = color,
                     textAlign = if (centered) TextAlign.Center else TextAlign.Start,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis

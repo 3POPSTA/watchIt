@@ -1,26 +1,20 @@
 package com.popsta.watchit.presentation.settings
 
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.layout.widthIn
-import com.popsta.watchit.presentation.player.components.CaptionText
-import com.popsta.watchit.presentation.player.components.CAPTION_REST_SHARE
-import com.popsta.watchit.presentation.player.components.captionEdgePadding
-import com.popsta.watchit.data.settings.CaptionPlacement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxSize
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectableGroup
@@ -55,7 +49,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -66,9 +62,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.popsta.watchit.R
 import com.popsta.watchit.data.downloads.DownloadStorage
+import com.popsta.watchit.data.settings.CaptionPlacement
 import com.popsta.watchit.data.settings.CaptionStyleSettings
 import com.popsta.watchit.data.settings.PlayerPreferences
 import com.popsta.watchit.data.subtitles.SavedSubtitleRepository
+import com.popsta.watchit.presentation.player.components.CAPTION_REST_SHARE
+import com.popsta.watchit.presentation.player.components.CaptionText
+import com.popsta.watchit.presentation.player.components.captionEdgePadding
 import java.util.Locale
 
 // Rows and dialogs for the settings that need more than a switch or a choice.
@@ -108,7 +108,7 @@ internal fun CaptionPreviewRow(
                 .background(
                     // A video frame is dark whatever the theme, which is what captions are read over.
                     Brush.verticalGradient(listOf(Color(0xFF2B3A4A), Color(0xFF101418))),
-                    RoundedCornerShape(16.dp)
+                    RoundedCornerShape(12.dp)
                 )
                 .clearAndSetSemantics { contentDescription = sample },
             contentAlignment = Alignment.BottomCenter

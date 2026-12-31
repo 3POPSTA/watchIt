@@ -4,17 +4,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-// Material 3 Expressive Shape Tokens (as defined in shapes.md)
-// These define the standard corner radius scale, generally larger/more rounded than M3.
-
+/** The corner scale: small things 8 to 14, groups and cards 20, whatever joins an edge of the screen 24. */
 val ExpressiveShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),   // Mini-player controls
-    small = RoundedCornerShape(12.dp),       // Chips
-    medium = RoundedCornerShape(20.dp),      // Search list items, Album cards
-    large = RoundedCornerShape(28.dp),       // Floating toolbars, Bottom sheets
-    extraLarge = RoundedCornerShape(36.dp)   // Main player background, Hero sections
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
-// Note: Usage of expressive polygons (MaterialShapes.Sunny, MaterialShapes.Cookie, etc.)
-// should be imported directly from androidx.compose.material3.MaterialShapes
-// as per the project documentation. No manual re-definition here to avoid duplication.
+/** The one shape behind icons, play marks and small pictures: the logo's rounded square, at any size. */
+val BadgeShape = RoundedCornerShape(percent = 30)

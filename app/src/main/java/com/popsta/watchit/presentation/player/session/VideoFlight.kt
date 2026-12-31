@@ -154,7 +154,7 @@ class VideoFlight internal constructor(internal val layer: GraphicsLayer) {
 }
 
 /** How round the video is in the dock. */
-internal val MiniVideoCorner: Dp = 24.dp
+internal val MiniVideoCorner: Dp = 10.dp
 
 /** The flight between the player and the dock; null where there is no dock, as on a TV. */
 val LocalVideoFlight = staticCompositionLocalOf<VideoFlight?> { null }

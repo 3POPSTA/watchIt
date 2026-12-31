@@ -32,7 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -72,6 +71,7 @@ import com.popsta.watchit.presentation.components.AppMark
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.SeedTheme
 import com.popsta.watchit.presentation.components.ThemeLooks
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.rememberRowCarry
 import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.presentation.player.components.ChoiceCard
@@ -91,52 +91,20 @@ internal fun ProfileCard(profile: Profile, onClick: () -> Unit, modifier: Modifi
         val interaction = remember { MutableInteractionSource() }
         Surface(
             onClick = onClick,
-            shape = RoundedCornerShape(36.dp),
+            shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             interactionSource = interaction,
             modifier = modifier.fillMaxWidth().squish(interaction, 0.98f)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 14.dp, end = 18.dp, top = 12.dp, bottom = 12.dp)) {
-                ProfileAvatarBadge(profile.avatar, size = 84.dp)
+                ProfileAvatarBadge(profile.avatar, size = 60.dp)
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Text(profile.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(profile.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(stringResource(R.string.set_profile_card), style = MaterialTheme.typography.bodyMedium)
                 }
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
-        }
-    }
-}
-
-/**
- * A category as a tile: what it is, and how it stands right now, so most questions are answered
- * without opening it.
- *
- * @param flat alone in its row: laid out sideways, to stay short.
- */
-@Composable
-internal fun CategoryTile(category: SettingsCategory, flat: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val interaction = remember { MutableInteractionSource() }
-    val words: @Composable (Modifier) -> Unit = { place ->
-        Column(place) {
-            Text(category.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(category.status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-    }
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceBright,
-        interactionSource = interaction,
-        modifier = modifier.squish(interaction, 0.97f)
-    ) {
-        if (flat) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-            CategoryIcon(category)
-            words(Modifier.weight(1f).padding(start = 14.dp))
-        } else Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            CategoryIcon(category)
-            words(Modifier.padding(start = 2.dp, top = 12.dp, bottom = 2.dp))
         }
     }
 }
@@ -225,7 +193,7 @@ internal fun SpaceRow(
                 }
             }
         }
-        FilledTonalButton(onClick = onAction, enabled = enabled, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        FilledTonalButton(onClick = onAction, enabled = enabled, shapes = buttonShapes(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text(action, fontWeight = FontWeight.Bold)
         }
     }
@@ -238,8 +206,8 @@ internal fun AppRow(index: Int, count: Int, version: String, action: String, onA
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp), modifier = Modifier.padding(18.dp)) {
             AppMark(96.dp)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                Text(version, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                Button(onClick = onAction, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) { Text(action, fontWeight = FontWeight.Bold) }
+                Text(version, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Button(onClick = onAction, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) { Text(action, fontWeight = FontWeight.Bold) }
             }
         }
     }
@@ -269,7 +237,7 @@ internal fun HomeRowItem(
     val up = stringResource(R.string.st_move_up, title)
     val down = stringResource(R.string.st_move_down, title)
     Surface(
-        shape = if (carry.held) RoundedCornerShape(24.dp) else ListItemDefaults.segmentedShapes(index = index, count = count).shape,
+        shape = if (carry.held) RoundedCornerShape(18.dp) else ListItemDefaults.segmentedShapes(index = index, count = count).shape,
         color = if (carry.held) MaterialTheme.colorScheme.primaryContainer else rowContainerColor(highlight),
         modifier = Modifier.fillMaxWidth().then(carry.row)
     ) {
@@ -342,7 +310,7 @@ private fun SheetHeading(title: String) {
     Text(
         title,
         style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Black,
+        fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp).semantics { heading() }
     )
 }
@@ -365,10 +333,10 @@ internal fun KidsLockSheet(hasLock: Boolean, avatar: String?, onSet: (String) ->
                 SheetHeading(stringResource(R.string.st_kids_lock))
                 Text(stringResource(R.string.st_kids_lock_on_body), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 24.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)) {
-                    FilledTonalButton(onClick = onRemove, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                    FilledTonalButton(onClick = onRemove, shapes = buttonShapes(), modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
                         Text(stringResource(R.string.st_kids_lock_turn_off), fontWeight = FontWeight.Bold)
                     }
-                    Button(onClick = { page = LockPage.NEW_PIN }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                    Button(onClick = { page = LockPage.NEW_PIN }, shapes = buttonShapes(), modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
                         Text(stringResource(R.string.st_kids_lock_change), fontWeight = FontWeight.Bold)
                     }
                 }

@@ -33,14 +33,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -70,6 +68,7 @@ import com.popsta.watchit.presentation.components.CenteredListBox
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.LibraryHeader
 import com.popsta.watchit.presentation.components.squish
+import com.popsta.watchit.ui.theme.BadgeShape
 import com.popsta.watchit.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -255,7 +254,7 @@ private fun ProfileCard(profile: Profile, active: Boolean, onClick: () -> Unit, 
     Surface(
         onClick = onClick,
         interactionSource = interaction,
-        shape = RoundedCornerShape(36.dp),
+        shape = RoundedCornerShape(24.dp),
         color = container.copy(alpha = 0.45f).compositeOver(MaterialTheme.colorScheme.background),
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.fillMaxWidth().squish(interaction, 0.98f)
@@ -263,7 +262,7 @@ private fun ProfileCard(profile: Profile, active: Boolean, onClick: () -> Unit, 
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
             ProfileAvatarBadge(profile.avatar, size = 84.dp)
             Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                Text(profile.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(profile.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(
                         stringResource(R.string.er_watching_now).takeIf { active },
@@ -285,19 +284,19 @@ private fun AddProfileCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         interactionSource = interaction,
-        shape = RoundedCornerShape(36.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.fillMaxWidth().squish(interaction, 0.98f)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(76.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(MaterialTheme.colorScheme.primary)
+                modifier = Modifier.size(76.dp).clip(BadgeShape).background(MaterialTheme.colorScheme.primary)
             ) { Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(34.dp)) }
             Text(
                 stringResource(R.string.st_add_profile),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 16.dp)
             )
         }

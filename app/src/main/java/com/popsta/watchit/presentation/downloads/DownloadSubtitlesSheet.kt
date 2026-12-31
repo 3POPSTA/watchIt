@@ -31,16 +31,13 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -49,7 +46,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -80,9 +76,12 @@ import com.popsta.watchit.data.subtitles.SavedSubtitle
 import com.popsta.watchit.data.subtitles.SavedSubtitleRepository
 import com.popsta.watchit.presentation.components.ArtworkTheme
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.buttonShapes
+import com.popsta.watchit.presentation.components.iconButtonShapes
 import com.popsta.watchit.presentation.player.components.PageHeading
 import com.popsta.watchit.presentation.player.components.PageNote
 import com.popsta.watchit.presentation.settings.PickerSheet
+import com.popsta.watchit.ui.theme.BadgeShape
 import kotlin.math.min
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -126,7 +125,7 @@ fun DownloadSubtitlesSheet(
                     Text(
                         stringResource(R.string.player_subtitles),
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
@@ -150,7 +149,7 @@ fun DownloadSubtitlesSheet(
             state.message?.let { message ->
                 item(key = "message") {
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(18.dp),
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }
                     ) { Text(message, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) }
@@ -186,7 +185,7 @@ fun DownloadSubtitlesSheet(
                         Text(
                             languageName(code),
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             modifier = Modifier.weight(1f).semantics { heading() }
                         )
                         if (code != null && code in state.searchingLanguages) LoadingIndicator(Modifier.size(48.dp))
@@ -195,7 +194,7 @@ fun DownloadSubtitlesSheet(
                                 showingAll = showingAll + code
                                 viewModel.searchLanguage(code)
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = buttonShapes(),
                             modifier = Modifier.heightIn(min = 48.dp)
                         ) { Text(stringResource(R.string.down_look_for_more), fontWeight = FontWeight.Bold) }
                     }
@@ -231,14 +230,14 @@ fun DownloadSubtitlesSheet(
             var count by remember { mutableIntStateOf(state.selected.size) }
             if (state.selected.isNotEmpty()) count = state.selected.size
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                FilledTonalButton(onClick = viewModel::clearSelection, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 60.dp)) {
+                FilledTonalButton(onClick = viewModel::clearSelection, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 60.dp)) {
                     Text(stringResource(R.string.action_clear), fontWeight = FontWeight.Bold)
                 }
-                Button(onClick = viewModel::saveSelected, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).heightIn(min = 60.dp)) {
+                Button(onClick = viewModel::saveSelected, shapes = buttonShapes(), modifier = Modifier.weight(1f).heightIn(min = 60.dp)) {
                     Text(
                         if (count == 1) stringResource(R.string.down_save_one) else stringResource(R.string.down_save_many, count),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -277,7 +276,7 @@ private fun Searching(words: String) {
 
 @Composable
 private fun MoreButton(text: String, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 48.dp)) {
+    FilledTonalButton(onClick = onClick, shapes = buttonShapes(), modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 48.dp)) {
         Text(text, fontWeight = FontWeight.Bold)
     }
 }
@@ -292,7 +291,7 @@ private fun Filters(state: DownloadSubtitlesUiState, onLanguage: (String?) -> Un
             Pill(SavedSubtitleRepository.languageName(language), chosen == language) { onLanguage(if (chosen == language) null else language) }
         }
         item(key = "other") {
-            FilledTonalButton(onClick = onOtherLanguage, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
+            FilledTonalButton(onClick = onOtherLanguage, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.dl_another_language), modifier = Modifier.padding(start = 6.dp))
             }
@@ -312,7 +311,7 @@ private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
         ),
         modifier = Modifier.heightIn(min = 48.dp)
     ) {
-        Text(text, fontWeight = if (on) FontWeight.Black else FontWeight.Medium)
+        Text(text, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium)
     }
 }
 
@@ -329,11 +328,11 @@ private fun SavedRow(saved: SavedSubtitle, first: Boolean, onDelete: () -> Unit,
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 64.dp).padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
             Mark(MarkLook.DONE)
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Text(saved.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(saved.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val detail = listOfNotNull(saved.release, saved.origin).joinToString(" · ")
                 if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = onDelete, shapes = iconButtonShapes(), modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_delete_subtitles, saved.label))
             }
         }
@@ -426,7 +425,7 @@ private fun Mark(look: MarkLook) {
     val on = look == MarkLook.PICKED || look == MarkLook.DONE
     if (look == MarkLook.BUSY) LoadingIndicator(Modifier.size(40.dp))
     else Surface(
-        shape = if (on) MaterialShapes.Cookie9Sided.toShape() else CircleShape,
+        shape = if (on) BadgeShape else CircleShape,
         color = if (on) scheme.primary else scheme.secondaryContainer,
         contentColor = if (on) scheme.onPrimary else scheme.onSecondaryContainer
     ) { Icon(if (on) Icons.Default.Check else Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(8.dp).size(24.dp)) }

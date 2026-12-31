@@ -2,9 +2,6 @@
 
 package com.popsta.watchit.presentation.search
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -34,11 +31,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +55,6 @@ import com.popsta.watchit.data.remote.model.AnimeDto
 import com.popsta.watchit.domain.model.BrowseGenre
 import com.popsta.watchit.domain.model.GenreShelf
 import com.popsta.watchit.presentation.components.ExpressiveBackButton
-import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.MeltingArtwork
 import com.popsta.watchit.presentation.components.PosterCard
 import com.popsta.watchit.presentation.components.SeedTheme
@@ -87,27 +80,11 @@ internal fun Modifier.edgeToEdge(edge: Dp = PageEdge): Modifier = layout { measu
     layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
 }
 
-/** How far the name of the page is through its entrance. It arrives once, not on every return to the page. */
-@Composable
-internal fun rememberEntrance(genre: BrowseGenre?): () -> Float {
-    var arrived by rememberSaveable(genre) { mutableStateOf(false) }
-    val still = ExpressiveMotion.reducedMotion()
-    val progress = remember(genre) { Animatable(if (arrived || still) 1f else 0f) }
-    LaunchedEffect(genre) {
-        if (genre == null) return@LaunchedEffect
-        // Leaving halfway through must not leave it to play again.
-        arrived = true
-        progress.animateTo(1f, tween(ENTRANCE_MS, delayMillis = 120, easing = LinearEasing))
-    }
-    return { progress.value }
-}
-
 /** The top of a genre's page: its biggest title of the moment, with the name of the genre across it. */
 @Composable
 internal fun GenreCover(
     genre: BrowseGenre,
     title: AnimeDto?,
-    entrance: () -> Float,
     scrolled: () -> Float,
     onBack: () -> Unit,
     onOpen: (AnimeDto) -> Unit
@@ -141,27 +118,12 @@ internal fun GenreCover(
                     .widthIn(max = 640.dp)
                     .fillMaxWidth()
             ) {
-                val name = rememberGenreName(genre)
-                if (name != null) {
-                    GenreLettering(
-                        name,
-                        Modifier
-                            .fillMaxWidth()
-                            .height(byWidth(compact = 92.dp, medium = 120.dp))
-                            .semantics { heading() },
-                        onPicture = true,
-                        entrance = genre.entrance,
-                        progress = entrance
-                    )
-                } else {
-                    Text(
-                        text = stringResource(genre.labelRes),
-                        style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.Black,
-                        color = onArtwork,
-                        modifier = Modifier.semantics { heading() }
-                    )
-                }
+                Text(
+                    text = stringResource(genre.labelRes),
+                    style = MaterialTheme.typography.displayLarge,
+                    color = onArtwork,
+                    modifier = Modifier.semantics { heading() }
+                )
                 // Its place is kept while the title is being fetched, so the name never moves.
                 Box(Modifier.padding(top = 14.dp).heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
                     if (title != null) CoverTitle(title) { onOpen(title) }
@@ -182,7 +144,7 @@ private fun CoverTitle(title: AnimeDto, onOpen: () -> Unit) {
             onOpen()
         },
         interactionSource = interaction,
-        shape = CircleShape,
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier.squish(interaction).semantics { contentDescription = open }
@@ -220,7 +182,7 @@ internal fun GenreShelfRow(shelf: GenreShelf, titles: List<AnimeDto>?, onOpen: (
             if (titles == null) {
                 items(8) {
                     Column(card) {
-                        SkeletonBox(modifier = Modifier.fillMaxWidth().aspectRatio(0.68f), shape = RoundedCornerShape(22.dp))
+                        SkeletonBox(modifier = Modifier.fillMaxWidth().aspectRatio(0.68f), shape = RoundedCornerShape(14.dp))
                         SkeletonBox(modifier = Modifier.padding(top = 10.dp, start = 6.dp).fillMaxWidth(0.8f).height(12.dp), shape = CircleShape)
                     }
                 }

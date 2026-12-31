@@ -33,10 +33,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -50,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
@@ -79,11 +76,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.popsta.watchit.R
 import com.popsta.watchit.presentation.components.ExpressiveMotion
-import com.popsta.watchit.ui.theme.AppSansWide
-import kotlinx.coroutines.launch
+import com.popsta.watchit.ui.theme.AppSans
+import com.popsta.watchit.ui.theme.BadgeShape
 import java.util.Date
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * The time there is, in big figures on a shape that turns and grows while the ruler under it is
@@ -117,7 +115,7 @@ internal fun TimeDial(time: Int, onChange: (Int) -> Unit, badge: Dp, modifier: M
                         scaleX = scale
                         scaleY = scale
                     }
-                    .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie12Sided.toShape())
+                    .background(MaterialTheme.colorScheme.primaryContainer, BadgeShape)
             )
             TimeInFigures(time, badge, still)
         }
@@ -157,7 +155,7 @@ private fun TimeInFigures(time: Int, badge: Dp, still: Boolean) {
                         },
                         label = "Figure"
                     ) {
-                        Text("$it", fontFamily = AppSansWide, fontWeight = FontWeight.Black, fontSize = size, lineHeight = size, color = ink, maxLines = 1)
+                        Text("$it", fontFamily = AppSans, fontWeight = FontWeight.Bold, fontSize = size, lineHeight = size, color = ink, maxLines = 1)
                     }
                 }
             }
@@ -198,7 +196,7 @@ private fun Ruler(position: Animatable<Float, *>, time: Int, still: Boolean, mod
         modifier
             .fillMaxWidth()
             .height(92.dp)
-            .then(if (focused) Modifier.border(3.dp, colors.primary, RoundedCornerShape(28.dp)) else Modifier)
+            .then(if (focused) Modifier.border(3.dp, colors.primary, RoundedCornerShape(20.dp)) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = question
                 stateDescription = words

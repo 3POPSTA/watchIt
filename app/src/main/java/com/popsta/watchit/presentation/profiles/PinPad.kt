@@ -212,7 +212,7 @@ internal fun PinPad(
                 Text(
                     title,
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = ink,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp).semantics { heading() }

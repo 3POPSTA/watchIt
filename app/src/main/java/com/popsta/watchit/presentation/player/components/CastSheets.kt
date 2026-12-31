@@ -33,18 +33,15 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -77,8 +74,10 @@ import androidx.mediarouter.media.MediaRouteSelector
 import androidx.mediarouter.media.MediaRouter
 import com.popsta.watchit.R
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.presentation.player.session.CastStatus
+import com.popsta.watchit.ui.theme.BadgeShape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -139,12 +138,12 @@ private fun ChoiceRow(label: String, icon: ImageVector?, selected: Boolean, firs
     val bottom = if (last) 24.dp else 6.dp
     Surface(
         onClick = onClick,
-        shape = if (selected) RoundedCornerShape(24.dp) else RoundedCornerShape(top, top, bottom, bottom),
+        shape = if (selected) RoundedCornerShape(18.dp) else RoundedCornerShape(top, top, bottom, bottom),
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = Modifier.fillMaxWidth().semantics { this.selected = selected }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 60.dp).padding(horizontal = 20.dp, vertical = 8.dp)) {
-            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = if (selected) FontWeight.Black else FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f))
             if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.padding(start = 12.dp))
         }
     }
@@ -155,7 +154,7 @@ private fun SheetTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Black,
+        fontWeight = FontWeight.Bold,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 16.dp).semantics { heading() }
@@ -244,7 +243,7 @@ fun CastDeviceSheet(
                         onStopCasting()
                         onDismiss()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = buttonShapes(),
                     modifier = Modifier.padding(top = 20.dp).fillMaxWidth().heightIn(min = 60.dp)
                 ) { Text(stringResource(R.string.action_stop_casting), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
                 return@Column
@@ -287,14 +286,14 @@ private fun DeviceCard(route: MediaRouter.RouteInfo, connecting: Boolean, enable
         onClick = onClick,
         enabled = enabled,
         interactionSource = interaction,
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(24.dp),
         color = if (connecting) colors.primaryContainer else colors.surfaceContainerHighest,
         modifier = Modifier.fillMaxWidth().squish(interaction, 0.98f)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(14.dp)) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(60.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(colors.primary)
+                modifier = Modifier.size(60.dp).clip(BadgeShape).background(colors.primary)
             ) {
                 if (connecting) LoadingIndicator(color = colors.onPrimary, modifier = Modifier.size(40.dp))
                 else Icon(
@@ -304,7 +303,7 @@ private fun DeviceCard(route: MediaRouter.RouteInfo, connecting: Boolean, enable
                 )
             }
             Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                Text(route.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(route.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 (if (connecting) stringResource(R.string.cast_connecting) else route.description)?.let {
                     Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -339,7 +338,7 @@ private fun LookingForTvs() {
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(88.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(colors.primary)
+            modifier = Modifier.size(88.dp).clip(BadgeShape).background(colors.primary)
         ) { Icon(Icons.Default.Tv, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(40.dp)) }
     }
     Text(

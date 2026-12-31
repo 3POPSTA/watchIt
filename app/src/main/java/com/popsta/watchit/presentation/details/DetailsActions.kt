@@ -3,18 +3,20 @@ package com.popsta.watchit.presentation.details
 import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,19 +36,15 @@ import androidx.compose.material.icons.filled.Theaters
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -75,7 +74,10 @@ import com.popsta.watchit.R
 import com.popsta.watchit.data.local.entity.TitleRatingEntity
 import com.popsta.watchit.domain.model.WatchProgress
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.ProgressLine
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.squish
+import com.popsta.watchit.ui.theme.BadgeShape
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -104,16 +106,16 @@ internal fun BigPlayButton(isMovie: Boolean, resume: WatchProgress?, onPlay: () 
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             onPlay()
         },
-        shapes = ButtonDefaults.shapesFor(88.dp),
-        contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
-        modifier = modifier.fillMaxWidth().heightIn(min = 80.dp)
+        shapes = buttonShapes(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 60.dp)
     ) {
-        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(40.dp))
+        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(30.dp))
         Column(Modifier.padding(start = 12.dp).weight(1f, fill = started)) {
-            Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (started) {
-                LinearWavyProgressIndicator(
+                ProgressLine(
                     progress = { resume?.fraction ?: 0f },
                     color = LocalContentColor.current,
                     trackColor = LocalContentColor.current.copy(alpha = 0.28f),
@@ -144,7 +146,7 @@ internal fun ActionRow(
     onTrailer: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
+    ActionStrip(modifier) {
         ActionButton(
             icon = if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
             label = stringResource(if (saved) R.string.cd_saved else R.string.action_save),
@@ -173,7 +175,15 @@ internal fun ActionRow(
     }
 }
 
-/** A round button with its name below. Turning it on squares its corners and sets off a small burst. */
+/** Holds [ActionButton]s as one shape: round at its ends, nearly square where they meet, all as tall as the tallest. */
+@Composable
+internal fun ActionStrip(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) = Row(
+    horizontalArrangement = Arrangement.spacedBy(2.dp),
+    modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(20.dp)),
+    content = content
+)
+
+/** One part of an [ActionStrip]: an icon with its name below. Turning it on fills it with colour. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun RowScope.ActionButton(
@@ -190,18 +200,21 @@ internal fun RowScope.ActionButton(
 ) {
     val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val corner by animateDpAsState(if (on || pressed) 20.dp else 30.dp, ExpressiveMotion.spatialSpec(), label = "Action corner")
     val container by animateColorAsState(
-        if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+        if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         ExpressiveMotion.effectsSpec(),
         label = "Action colour"
     )
-    val content = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+    val content = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
         modifier = Modifier
             .weight(1f)
+            .fillMaxHeight()
+            .heightIn(min = 76.dp)
+            .burst(on, MaterialTheme.colorScheme.primary)
+            .background(container, RoundedCornerShape(4.dp))
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
@@ -219,25 +232,20 @@ internal fun RowScope.ActionButton(
             )
             .semantics(mergeDescendants = true) { selected = on }
             .alpha(if (enabled) 1f else 0.4f)
-            .padding(vertical = 4.dp)
+            .squish(interaction, 0.92f)
+            .padding(horizontal = 6.dp, vertical = 12.dp)
     ) {
-        Surface(
-            shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
-            color = container,
-            contentColor = content,
-            modifier = Modifier.burst(on, MaterialTheme.colorScheme.primary).squish(interaction, 0.9f).size(60.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                if (busy) LoadingIndicator(color = content, modifier = Modifier.size(36.dp)) else Icon(icon, contentDescription = null, modifier = Modifier.size(26.dp))
-            }
+        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+            if (busy) LoadingIndicator(color = content, modifier = Modifier.size(28.dp)) else Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
+            color = content,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp)
+            modifier = Modifier.padding(top = 6.dp)
         )
     }
 }
@@ -282,17 +290,17 @@ private const val BURST_DOTS = 12
 @Composable
 internal fun ComingUpCard(title: String, detail: String, showBell: Boolean, bellOn: Boolean, onBell: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         modifier = modifier.fillMaxWidth()
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = MaterialShapes.Cookie7Sided.toShape(), color = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.size(52.dp)) {
+            Surface(shape = BadgeShape, color = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.size(52.dp)) {
                 Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Event, contentDescription = null) }
             }
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(detail, style = MaterialTheme.typography.bodyMedium)
             }
             if (showBell) {
@@ -324,10 +332,10 @@ internal fun ComingUpCard(title: String, detail: String, showBell: Boolean, bell
 internal fun RatingCard(rating: Int?, onRate: (Int) -> Unit, modifier: Modifier = Modifier) {
     val liked = rating == TitleRatingEntity.LIKE
     val disliked = rating == TitleRatingEntity.DISLIKE
-    Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 22.dp, end = 14.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                Text(stringResource(R.string.rate_question), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.rate_question), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
                     stringResource(if (liked) R.string.rate_liked else if (disliked) R.string.rate_disliked else R.string.rate_hint),
                     style = MaterialTheme.typography.bodyMedium,

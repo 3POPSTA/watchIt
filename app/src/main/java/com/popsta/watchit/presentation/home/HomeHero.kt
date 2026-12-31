@@ -6,8 +6,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,41 +19,41 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -63,15 +66,16 @@ import com.popsta.watchit.data.remote.model.AnimeDto
 import com.popsta.watchit.data.repository.TitleArt
 import com.popsta.watchit.domain.model.Profile
 import com.popsta.watchit.domain.model.WatchProgress
+import com.popsta.watchit.presentation.components.AppMark
 import com.popsta.watchit.presentation.components.ArtworkTheme
-import com.popsta.watchit.presentation.components.MeltingArtwork
 import com.popsta.watchit.presentation.components.TitleLogo
 import com.popsta.watchit.presentation.components.TitlePreview
 import com.popsta.watchit.presentation.components.TitlePreviews
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.floating
-import com.popsta.watchit.presentation.components.onArtwork
 import com.popsta.watchit.presentation.components.rememberTilt
 import com.popsta.watchit.presentation.components.sharedArtwork
+import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.presentation.profiles.ProfileSwitchButton
 import java.time.LocalDate
 import kotlin.math.abs
@@ -79,17 +83,16 @@ import kotlin.math.abs
 internal val AnimeDto.kind: String get() = if (isMovie) "movie" else "tv"
 internal val AnimeDto.titleKey: String get() = "$kind:$id"
 
-/** How tall the opening artwork is: most of a phone, less of a tablet or a phone on its side. */
-internal val heroHeight: Dp
-    @Composable get() {
-        val config = LocalConfiguration.current
-        val height = config.screenHeightDp.dp
-        return if (config.screenWidthDp < 600) minOf(height * 0.76f, config.screenWidthDp.dp * 1.62f) else (height * 0.7f).coerceIn(340.dp, 620.dp)
-    }
+/** How tall the feature card is on a wide window, where its words stand beside the picture. */
+internal val wideFeatureHeight: Dp
+    @Composable get() = (LocalConfiguration.current.screenHeightDp.dp * 0.5f).coerceIn(260.dp, 380.dp)
+
+/** How far the feature cards keep from the edges, which leaves a sliver of the next one in sight. */
+internal val FeatureEdge = 24.dp
 
 /**
- * The top of Home: one title at a time, edge to edge, in its own lettering. Swiping changes the
- * title; the page behind takes on its colours (see HomeScreen).
+ * The top of Home: a few titles worth starting, as framed cards to swipe through. Each has its picture
+ * with the title's own lettering, what kind of thing it is, and the two ways in.
  */
 @Composable
 internal fun HomeHero(
@@ -97,131 +100,148 @@ internal fun HomeHero(
     art: Map<String, TitleArt>,
     pager: PagerState,
     progress: List<WatchProgress>,
-    scrolled: () -> Float,
     onOpen: (AnimeDto) -> Unit,
     onPlay: (AnimeDto, WatchProgress?) -> Unit
 ) {
-    val wide = LocalConfiguration.current.screenWidthDp >= 600
-    Box(Modifier.fillMaxWidth().height(heroHeight)) {
-        HorizontalPager(state = pager, key = { items[it].titleKey }, modifier = Modifier.fillMaxSize()) { page ->
+    Column(Modifier.fillMaxWidth()) {
+        HorizontalPager(
+            state = pager,
+            key = { items[it].titleKey },
+            contentPadding = PaddingValues(horizontal = if (items.size > 1) FeatureEdge else 16.dp),
+            pageSpacing = 10.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) { page ->
             val item = items[page]
             ArtworkTheme(item.posterPath) {
-                HeroPage(
+                FeatureCard(
                     item = item,
                     art = art[item.titleKey],
-                    wide = wide,
-                    drift = { (pager.currentPage - page) + pager.currentPageOffsetFraction },
-                    scrolled = scrolled,
                     resume = progress.firstOrNull { it.mediaType == item.kind && it.tmdbId == item.id },
                     onOpen = {
-                        TitlePreviews.remember(item.kind, item.id, TitlePreview(item.name, item.posterPath, item.backdropPath, "hero/${item.titleKey}"))
+                        TitlePreviews.remember(item.kind, item.id, TitlePreview(item.name, item.posterPath, item.backdropPath, "$HERO_ORIGIN${item.titleKey}"))
                         onOpen(item)
                     },
                     onPlay = { onPlay(item, it) }
                 )
             }
         }
-        PageMarks(pager, items.size, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp))
+        if (items.size > 1) PageMarks(pager, items.size, Modifier.align(Alignment.CenterHorizontally).padding(top = 14.dp))
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** Marks artwork that sets off from here: a wide picture, not a poster. */
+internal const val HERO_ORIGIN = "hero/"
+
 @Composable
-private fun HeroPage(
-    item: AnimeDto,
-    art: TitleArt?,
-    wide: Boolean,
-    drift: () -> Float,
-    scrolled: () -> Float,
-    resume: WatchProgress?,
-    onOpen: () -> Unit,
-    onPlay: (WatchProgress?) -> Unit
-) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val tilt = rememberTilt()
-    // Posters carry the title already, so a clean one is used under the logo as soon as it is known.
-    val picture = if (wide) item.backdropPath ?: item.posterPath else art?.cleanPosterPath ?: item.posterPath
-    Box(
-        Modifier
-            .fillMaxSize()
+private fun FeatureCard(item: AnimeDto, art: TitleArt?, resume: WatchProgress?, onOpen: () -> Unit, onPlay: (WatchProgress?) -> Unit) {
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(24.dp)
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .squish(interaction, 0.985f)
+            .clip(shape)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClickLabel = stringResource(R.string.misc_open_title, item.name),
                 onClick = onOpen
             )
     ) {
-        MeltingArtwork(
-            modifier = Modifier.fillMaxSize().sharedArtwork("hero/${item.titleKey}", RectangleShape),
-            meltFrom = if (wide) 0.35f else 0.5f
-        ) {
-            AsyncImage(
-                model = TmdbImages.url(if (wide) "w1280" else "w780", picture),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.TopCenter,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        // The picture lags behind the swipe and the scroll, which gives it depth.
-                        translationX = drift() * size.width * 0.22f * if (rtl) -1f else 1f
-                        translationY = scrolled() * 0.35f
-                    }
-                    .floating(tilt)
-            )
-        }
-        Column(
-            horizontalAlignment = if (wide) Alignment.Start else Alignment.CenterHorizontally,
-            modifier = Modifier
-                .align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
-                .padding(start = 20.dp, end = 20.dp, bottom = 34.dp)
-                .widthIn(max = if (wide) 480.dp else 420.dp)
-                // Only the page in the middle keeps its words; they leave ahead of the picture.
-                .graphicsLayer { alpha = (1f - abs(drift()) * 2.2f).coerceIn(0f, 1f) }
-        ) {
-            TitleLogo(name = item.name, art = art, centered = !wide)
-            HeroFacts(item, Modifier.padding(top = 14.dp))
-            if (wide && !item.overview.isNullOrBlank()) {
-                Text(
-                    text = item.overview,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = onArtwork.copy(alpha = 0.85f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 10.dp)
-                )
+        if (wide) {
+            Row(Modifier.height(wideFeatureHeight)) {
+                FeatureWords(item, resume, onOpen, onPlay, overviewLines = 4, Modifier.weight(1f).align(Alignment.CenterVertically).padding(24.dp))
+                FeaturePicture(item, art, Modifier.weight(1.5f).fillMaxHeight())
             }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(top = 18.dp)
+        } else {
+            Column {
+                FeaturePicture(item, art, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+                FeatureWords(item, resume, onOpen, onPlay, overviewLines = 2, Modifier.padding(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun FeaturePicture(item: AnimeDto, art: TitleArt?, modifier: Modifier) {
+    val tilt = rememberTilt()
+    val scrim = MaterialTheme.colorScheme.scrim
+    Box(modifier.clipToBounds().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        AsyncImage(
+            model = TmdbImages.url("w1280", item.backdropPath ?: item.posterPath),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = if (item.backdropPath != null) Alignment.Center else Alignment.TopCenter,
+            modifier = Modifier
+                .fillMaxSize()
+                .sharedArtwork("$HERO_ORIGIN${item.titleKey}", RoundedCornerShape(24.dp))
+                .floating(tilt)
+        )
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to scrim.copy(alpha = 0.78f))))
+        TitleLogo(
+            name = item.name,
+            art = art,
+            centered = false,
+            style = MaterialTheme.typography.headlineLarge,
+            color = Color.White,
+            maxWidth = 220.dp,
+            maxHeight = 88.dp,
+            area = 11_000f,
+            modifier = Modifier.align(Alignment.BottomStart).padding(16.dp)
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun FeatureWords(
+    item: AnimeDto,
+    resume: WatchProgress?,
+    onOpen: () -> Unit,
+    onPlay: (WatchProgress?) -> Unit,
+    overviewLines: Int,
+    modifier: Modifier
+) {
+    Column(modifier) {
+        HeroFacts(item)
+        Text(
+            text = item.overview.orEmpty(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // Every card is as tall as the next, whatever there is to say about it.
+            minLines = overviewLines,
+            maxLines = overviewLines,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp)
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 14.dp)
+        ) {
+            if (item.isOut()) {
+                Button(onClick = { onPlay(resume) }, shapes = buttonShapes(), modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        stringResource(if (resume != null) R.string.hero_keep_watching else R.string.details_play),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            FilledTonalButton(
+                onClick = onOpen,
+                shapes = buttonShapes(),
+                // Alone, it is the way in, and as wide as Play would have been.
+                modifier = (if (item.isOut()) Modifier else Modifier.weight(1f)).heightIn(min = 52.dp)
             ) {
-                val buttonHeight = 56.dp
-                if (item.isOut()) {
-                    Button(
-                        onClick = { onPlay(resume) },
-                        shapes = ButtonDefaults.shapesFor(buttonHeight),
-                        contentPadding = ButtonDefaults.contentPaddingFor(buttonHeight, hasStartIcon = true),
-                        modifier = Modifier.heightIn(min = buttonHeight).widthIn(min = 148.dp)
-                    ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(if (resume != null) R.string.hero_keep_watching else R.string.details_play),
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1
-                        )
-                    }
-                }
-                FilledTonalButton(
-                    onClick = onOpen,
-                    shapes = ButtonDefaults.shapesFor(buttonHeight),
-                    contentPadding = ButtonDefaults.contentPaddingFor(buttonHeight, hasStartIcon = true),
-                    modifier = Modifier.heightIn(min = buttonHeight)
-                ) {
-                    Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.hero_about), style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                }
+                Text(stringResource(R.string.hero_about), style = MaterialTheme.typography.titleMedium, maxLines = 1)
             }
         }
     }
@@ -237,43 +257,41 @@ private fun HeroFacts(item: AnimeDto, modifier: Modifier = Modifier) {
         text = (listOf(kind) + genres + listOfNotNull(year)).joinToString("  ·  "),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
-        color = onArtwork.copy(alpha = 0.88f),
+        color = MaterialTheme.colorScheme.primary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
     )
 }
 
-/** Dots for the titles, the current one stretched. Drawn, not laid out, so it follows the finger. */
+/** A short line per title, the current one lit. Drawn, not laid out, so it follows the finger. */
 @Composable
 private fun PageMarks(pager: PagerState, count: Int, modifier: Modifier = Modifier) {
-    val color = onArtwork
+    val lit = MaterialTheme.colorScheme.primary
+    val rest = MaterialTheme.colorScheme.outlineVariant
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier
-            .size(width = (count * 12 + 18).dp, height = 6.dp)
+            .size(width = (count * 18 - 4).dp, height = 4.dp)
             .clearAndSetSemantics { }
             .drawBehind {
-                val dot = 6.dp.toPx()
-                val gap = 6.dp.toPx()
+                val line = 14.dp.toPx()
+                val step = 18.dp.toPx()
                 val at = pager.currentPage + pager.currentPageOffsetFraction
-                var x = 0f
                 repeat(count) { index ->
-                    val near = (1f - abs(at - index)).coerceIn(0f, 1f)
-                    val width = dot + 18.dp.toPx() * near
+                    val x = index * step
                     drawRoundRect(
-                        color.copy(alpha = 0.35f + 0.65f * near),
-                        topLeft = Offset(if (rtl) size.width - x - width else x, 0f),
-                        size = Size(width, dot),
-                        cornerRadius = CornerRadius(dot / 2f)
+                        lerp(rest, lit, (1f - abs(at - index)).coerceIn(0f, 1f)),
+                        topLeft = Offset(if (rtl) size.width - x - line else x, 0f),
+                        size = Size(line, size.height),
+                        cornerRadius = CornerRadius(size.height / 2f)
                     )
-                    x += width + gap
                 }
             }
     )
 }
 
-/** The app's name and the way to Settings and other profiles, floating over the artwork. */
+/** The app's name, and the way to Settings and other profiles. */
 @Composable
 internal fun HomeTopBar(
     profile: Profile?,
@@ -286,26 +304,21 @@ internal fun HomeTopBar(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(start = 20.dp, end = 12.dp, top = 8.dp),
+            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(painterResource(R.drawable.ic_stat_watchit), contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
-        Spacer(Modifier.width(8.dp))
+        AppMark(36.dp)
         Text(
             text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Black,
-            color = Color.White,
-            modifier = Modifier.weight(1f)
+            style = MaterialTheme.typography.headlineMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(start = 10.dp).semantics { heading() }
         )
         // A kids profile keeps Settings out of reach; leaving takes a hold on the avatar.
         if (profile?.isKids != true) {
-            IconButton(
-                onClick = onSettingsClick,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
-                modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.22f))
-            ) {
-                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.cd_settings))
+            IconButton(onClick = onSettingsClick) {
+                Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.cd_settings))
             }
         }
         ProfileSwitchButton(profile = profile, onSwitch = onSwitchProfile, onKidsTap = onKidsTap)

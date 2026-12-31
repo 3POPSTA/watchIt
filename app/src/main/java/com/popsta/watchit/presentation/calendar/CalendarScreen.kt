@@ -31,18 +31,15 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -77,6 +74,8 @@ import com.popsta.watchit.presentation.components.LibraryHeader
 import com.popsta.watchit.presentation.components.ListSkeleton
 import com.popsta.watchit.presentation.components.PosterCard
 import com.popsta.watchit.presentation.components.bottomContentPadding
+import com.popsta.watchit.presentation.components.buttonShapes
+import com.popsta.watchit.ui.theme.BadgeShape
 import com.popsta.watchit.ui.theme.ExpressiveShapes
 import com.popsta.watchit.ui.theme.onScrim
 import java.time.LocalDate
@@ -221,7 +220,7 @@ private fun SectionHeading(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 6.dp)
@@ -243,7 +242,7 @@ private fun NextUpBanner(item: UpcomingItem, today: LocalDate, onClick: () -> Un
             .fillMaxWidth()
             .heightIn(max = 240.dp)
             .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(40.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .clickable(onClick = onClick)
     ) {
@@ -284,7 +283,7 @@ private fun NextUpBanner(item: UpcomingItem, today: LocalDate, onClick: () -> Un
             Text(
                 text = item.title,
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onScrim,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -364,7 +363,7 @@ private fun DayStrip(
                             .scale(pop)
                             .background(
                                 background,
-                                if (isSelected) MaterialShapes.Cookie9Sided.toShape() else CircleShape
+                                if (isSelected) BadgeShape else CircleShape
                             )
                     )
                     Text(
@@ -421,7 +420,7 @@ private fun AgendaRow(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(width = 112.dp, height = 64.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             )
             Column(Modifier.weight(1f)) {
@@ -498,7 +497,7 @@ private fun EmptyCalendar(state: CalendarUiState, onRetry: () -> Unit, onOpenSug
                 }
             ),
             action = {
-                if (state.loadFailed) Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_try_again)) }
+                if (state.loadFailed) Button(onClick = onRetry, shapes = buttonShapes()) { Text(stringResource(R.string.action_try_again)) }
             }
         )
         if (state.suggestions.isNotEmpty()) {

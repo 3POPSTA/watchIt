@@ -30,13 +30,11 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,7 +56,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.times
 import coil3.compose.AsyncImage
 import com.popsta.watchit.R
 import com.popsta.watchit.data.settings.SourceSearchMode
@@ -68,9 +65,12 @@ import com.popsta.watchit.domain.model.ExtensionStatus
 import com.popsta.watchit.domain.model.MarketplaceExtension
 import com.popsta.watchit.presentation.components.ConnectedChoiceGroup
 import com.popsta.watchit.presentation.components.SeedTheme
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.rememberRowCarry
 import com.popsta.watchit.presentation.components.squish
+import com.popsta.watchit.ui.theme.BadgeShape
 import kotlin.math.roundToInt
+import androidx.compose.ui.unit.times
 
 // What the Sources pages are made of.
 
@@ -79,20 +79,15 @@ import kotlin.math.roundToInt
 /** It has stopped working for everybody, and its collection says so. */
 internal val MarketplaceExtension.isGone: Boolean get() = manifest.status == ExtensionStatus.DOWN
 
-/** Each source has a colour and a shape of its own, always the same, so it is known at a glance. */
+/** Each source has a colour of its own, always the same, so it is known at a glance. */
 internal fun sourceSeed(key: String): Color = Color.hsv(((key.hashCode() * 47L) and 0x7fffffff) % 360f, 0.7f, 0.9f)
-
-private val FaceShapes = listOf(
-    MaterialShapes.Cookie9Sided, MaterialShapes.Cookie4Sided, MaterialShapes.Clover8Leaf,
-    MaterialShapes.Cookie7Sided, MaterialShapes.Sunny, MaterialShapes.Cookie12Sided
-)
 
 /** Its own picture where it has one, otherwise its first letter. */
 @Composable
 internal fun SourceFace(manifest: ExtensionManifest, size: Dp, modifier: Modifier = Modifier) = SeedTheme(sourceSeed(manifest.key)) {
     var pictured by remember(manifest.iconUrl) { mutableStateOf(false) }
     Surface(
-        shape = FaceShapes[(manifest.key.hashCode() and 0x7fffffff) % FaceShapes.size].toShape(),
+        shape = BadgeShape,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = modifier.size(size)
@@ -101,7 +96,7 @@ internal fun SourceFace(manifest: ExtensionManifest, size: Dp, modifier: Modifie
             if (!pictured) Text(
                 manifest.name.take(1).uppercase(),
                 style = if (size >= 72.dp) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Black
+                fontWeight = FontWeight.Bold
             )
             if (manifest.iconUrl != null) AsyncImage(
                 model = manifest.iconUrl,
@@ -152,7 +147,7 @@ internal fun SourceRow(
     val down = stringResource(R.string.cd_move_down, manifest.name)
     val bad = extension.isGone || !manifest.isSupported
     Surface(
-        shape = if (carry.held) RoundedCornerShape(24.dp) else ListItemDefaults.segmentedShapes(index = index, count = count).shape,
+        shape = if (carry.held) RoundedCornerShape(18.dp) else ListItemDefaults.segmentedShapes(index = index, count = count).shape,
         color = if (carry.held) colors.primaryContainer else colors.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().then(carry.row)
     ) {
@@ -174,7 +169,7 @@ internal fun SourceRow(
             ) {
                 SourceFace(manifest, 48.dp, Modifier.alpha(if (extension.isActive && !bad) 1f else 0.5f))
                 Column(Modifier.weight(1f)) {
-                    Text(manifest.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(manifest.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         sourceStanding(extension),
                         style = MaterialTheme.typography.bodyMedium,
@@ -218,7 +213,7 @@ internal fun SourceCard(extension: MarketplaceExtension, onOpen: () -> Unit, onA
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onOpen,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         interactionSource = interaction,
         modifier = modifier.fillMaxWidth().squish(interaction, 0.98f)
@@ -227,7 +222,7 @@ internal fun SourceCard(extension: MarketplaceExtension, onOpen: () -> Unit, onA
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 SourceFace(manifest, 56.dp, Modifier.alpha(if (extension.isGone) 0.5f else 1f))
                 Column(Modifier.weight(1f)) {
-                    Text(manifest.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(manifest.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(kindsLine(manifest), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 when {
@@ -235,7 +230,7 @@ internal fun SourceCard(extension: MarketplaceExtension, onOpen: () -> Unit, onA
                         Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.store_added), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
-                    manifest.isSupported && !extension.isGone -> Button(onClick = onAdd, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
+                    manifest.isSupported && !extension.isGone -> Button(onClick = onAdd, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.store_add), fontWeight = FontWeight.Bold)
                     }
                 }
@@ -259,14 +254,14 @@ internal fun SourceCard(extension: MarketplaceExtension, onOpen: () -> Unit, onA
 @Composable
 internal fun LineupCard(ready: List<MarketplaceExtension>, choice: Boolean, mode: SourceSearchMode, onModeChange: (SourceSearchMode) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(36.dp), color = colors.primaryContainer, contentColor = colors.onPrimaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(24.dp), color = colors.primaryContainer, contentColor = colors.onPrimaryContainer, modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(20.dp)) {
             if (ready.isNotEmpty()) FaceStack(ready.map { it.manifest })
             Column {
                 Text(
                     if (ready.isEmpty()) stringResource(R.string.store_none_on) else pluralStringResource(R.plurals.store_ready, ready.size, ready.size),
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     stringResource(
@@ -302,7 +297,7 @@ private fun FaceStack(sources: List<ExtensionManifest>) {
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.padding(start = shown.size * step).size(56.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) { Text(stringResource(R.string.store_more_count, more), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black) }
+            Box(contentAlignment = Alignment.Center) { Text(stringResource(R.string.store_more_count, more), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -312,25 +307,25 @@ private fun FaceStack(sources: List<ExtensionManifest>) {
 internal fun FixCard(title: String, body: String, action: String, attention: Boolean, onAction: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(20.dp),
         color = if (attention) colors.tertiaryContainer else colors.surfaceContainerHighest,
         contentColor = if (attention) colors.onTertiaryContainer else colors.onSurface,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(18.dp)) {
             Column {
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(body, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             if (attention) Button(
                 onClick = onAction,
                 colors = ButtonDefaults.buttonColors(containerColor = colors.tertiary, contentColor = colors.onTertiary),
-                shapes = ButtonDefaults.shapes(),
+                shapes = buttonShapes(),
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Icon(Icons.Default.Update, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))
                 Text(action, fontWeight = FontWeight.Bold)
-            } else FilledTonalButton(onClick = onAction, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
+            } else FilledTonalButton(onClick = onAction, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(action, fontWeight = FontWeight.Bold)
             }
         }
@@ -351,12 +346,12 @@ internal fun CollectionCard(repo: ExtensionRepo, working: Int, index: Int, count
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 14.dp, bottom = 14.dp)) {
             SeedTheme(sourceSeed(repo.id)) {
-                Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(52.dp)) {
+                Surface(shape = BadgeShape, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(52.dp)) {
                     Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null) }
                 }
             }
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Text(repo.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(repo.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (repo.error != null) repo.error
                     else listOf(pluralStringResource(R.plurals.store_working, working, working), lastSyncLabel(repo.lastSyncedAt)).joinToString(" · "),
@@ -365,7 +360,7 @@ internal fun CollectionCard(repo: ExtensionRepo, working: Int, index: Int, count
                 )
                 if (!repo.isBuiltIn) Text(repo.url.substringAfter("://"), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (!repo.isBuiltIn) TextButton(onClick = onRemove, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
+            if (!repo.isBuiltIn) TextButton(onClick = onRemove, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_remove), fontWeight = FontWeight.Bold)
             }
         }

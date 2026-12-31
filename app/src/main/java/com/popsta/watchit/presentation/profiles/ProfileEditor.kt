@@ -91,6 +91,7 @@ import com.popsta.watchit.domain.model.ProfilePicture
 import com.popsta.watchit.domain.model.StreamFace
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.SeedTheme
+import com.popsta.watchit.presentation.components.buttonShapes
 import kotlinx.coroutines.launch
 
 private enum class EditorPage { PROFILE, NEW_PIN, SAME_PIN }
@@ -141,7 +142,7 @@ internal fun ProfileEditorSheet(
                             Text(
                                 stringResource(if (initial == null) R.string.st_new_profile else R.string.st_edit_profile),
                                 style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Black,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier.semantics { heading() }
                             )
                             LivePicture(picture)
@@ -151,7 +152,7 @@ internal fun ProfileEditorSheet(
                                 onValueChange = { name = it.take(24) },
                                 label = { Text(stringResource(R.string.pf_name)) },
                                 singleLine = true,
-                                shape = RoundedCornerShape(24.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 textStyle = MaterialTheme.typography.titleLarge,
                                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                                 modifier = Modifier.fillMaxWidth()
@@ -159,7 +160,7 @@ internal fun ProfileEditorSheet(
                             FaceMaker(picture, onChange = { picture = it }, Modifier.padding(top = 16.dp))
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                shape = RoundedCornerShape(28.dp),
+                                shape = RoundedCornerShape(20.dp),
                                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
                             ) {
                                 EditorRow(
@@ -171,7 +172,7 @@ internal fun ProfileEditorSheet(
                             }
                             if (initial != null) Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                shape = RoundedCornerShape(28.dp),
+                                shape = RoundedCornerShape(20.dp),
                                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                             ) {
                                 EditorRow(
@@ -183,7 +184,7 @@ internal fun ProfileEditorSheet(
                                         hasPin = false
                                         onRemovePin()
                                     }) { Text(stringResource(R.string.pin_remove)) }
-                                    else FilledTonalButton(onClick = { page = EditorPage.NEW_PIN }, shapes = ButtonDefaults.shapes()) {
+                                    else FilledTonalButton(onClick = { page = EditorPage.NEW_PIN }, shapes = buttonShapes()) {
                                         Text(stringResource(R.string.pin_set))
                                     }
                                 }
@@ -198,7 +199,7 @@ internal fun ProfileEditorSheet(
                         Button(
                             onClick = { onSave(name.trim(), picture.encode(), isKids) },
                             enabled = name.isNotBlank(),
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = buttonShapes(),
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).heightIn(min = 60.dp)
                         ) { Text(stringResource(R.string.action_save), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
                     }
@@ -300,7 +301,7 @@ internal fun PhotoButtons(picture: ProfilePicture, onPickPhoto: suspend (Uri) ->
                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 onChange(if (picture.photo == null) ProfilePicture(StreamFace.random()) else picture.copy(photo = null))
             },
-            shapes = ButtonDefaults.shapes(),
+            shapes = buttonShapes(),
             modifier = Modifier.heightIn(min = 48.dp)
         ) {
             Icon(if (picture.photo == null) Icons.Default.Casino else Icons.Default.Face, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -308,7 +309,7 @@ internal fun PhotoButtons(picture: ProfilePicture, onPickPhoto: suspend (Uri) ->
         }
         FilledTonalButton(
             onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            shapes = ButtonDefaults.shapes(),
+            shapes = buttonShapes(),
             modifier = Modifier.heightIn(min = 48.dp)
         ) {
             Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -357,7 +358,7 @@ internal fun FaceMaker(picture: ProfilePicture, onChange: (ProfilePicture) -> Un
         }
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(20.dp),
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).animateContentSize(ExpressiveMotion.finiteSizeSpec())
         ) {
             Column(Modifier.padding(12.dp)) {
@@ -375,7 +376,7 @@ internal fun FaceMaker(picture: ProfilePicture, onChange: (ProfilePicture) -> Un
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .size(64.dp)
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(RoundedCornerShape(14.dp))
                                 .background(if (picked) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                                 .selectable(picked, role = Role.RadioButton) {
                                     haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
@@ -393,7 +394,7 @@ internal fun FaceMaker(picture: ProfilePicture, onChange: (ProfilePicture) -> Un
                     modifier = Modifier
                         .padding(top = 4.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .toggleable(face.blush, role = Role.Switch) { onChange(picture.copy(face = face.copy(blush = it))) }
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {

@@ -16,8 +16,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -50,6 +50,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.NetworkCheck
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -57,8 +59,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material.icons.filled.NetworkCheck
-import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -153,13 +153,14 @@ import com.popsta.watchit.domain.model.SkipSegment
 import com.popsta.watchit.domain.model.WatchProgress
 import com.popsta.watchit.domain.model.forDuration
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.player.ServersState
+import com.popsta.watchit.presentation.player.session.LocalVideoFlight
 import com.popsta.watchit.presentation.player.session.SleepTimer
 import com.popsta.watchit.presentation.player.session.StreamConnection
+import com.popsta.watchit.presentation.player.session.leftBehind
 import com.popsta.watchit.ui.theme.ExpressiveShapes
 import io.github.ivorisnoob.smoothmotion.media3.SmoothMotion
-import com.popsta.watchit.presentation.player.session.LocalVideoFlight
-import com.popsta.watchit.presentation.player.session.leftBehind
 import io.github.ivorisnoob.smoothmotion.ui.bindSmoothMotion
 import io.github.ivorisnoob.smoothmotion.ui.unbindSmoothMotion
 import java.net.URL
@@ -2353,7 +2354,7 @@ fun ExoPlayerView(
             } else {
                 Button(
                     onClick = onSkip,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = buttonShapes(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -2758,7 +2759,7 @@ private fun ScrubPreview(targetMs: Long, deltaMs: Long, durationMs: Long, large:
                 text = if (large) formatTime(targetMs) else "${formatTime(targetMs)} / ${formatTime(durationMs)}",
                 style = (if (large) MaterialTheme.typography.displayMedium else MaterialTheme.typography.titleLarge)
                     .copy(fontFeatureSettings = "tnum"),
-                fontWeight = if (large) FontWeight.Black else FontWeight.Bold
+                fontWeight = if (large) FontWeight.Bold else FontWeight.Bold
             )
             Text(
                 text = scrubDelta(deltaMs),

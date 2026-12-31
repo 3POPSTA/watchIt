@@ -32,7 +32,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -74,6 +73,7 @@ import com.popsta.watchit.presentation.components.LibraryEmptyState
 import com.popsta.watchit.presentation.components.LibraryHeader
 import com.popsta.watchit.presentation.components.ListSkeleton
 import com.popsta.watchit.presentation.components.LocalSearchField
+import com.popsta.watchit.presentation.components.ProgressLine
 import com.popsta.watchit.presentation.components.bottomContentPadding
 import com.popsta.watchit.presentation.components.isCompactWidth
 import com.popsta.watchit.presentation.stats.watchedFor
@@ -200,7 +200,7 @@ fun WatchHistoryScreen(
                         Text(
                             text = group.label,
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(MaterialTheme.colorScheme.background)
@@ -329,7 +329,7 @@ private fun HistoryCard(
     Box(modifier = modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
         Column(
             modifier = Modifier
-                .clip(RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .combinedClickable(
                     onClick = onResume,
                     onClickLabel = if (entry.completed) stringResource(R.string.action_watch_again) else stringResource(R.string.hero_keep_watching),
@@ -345,7 +345,7 @@ private fun HistoryCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             ) {
                 AsyncImage(
@@ -383,7 +383,7 @@ private fun HistoryCard(
                     }
                 }
                 if (!entry.completed && entry.fraction > 0f) {
-                    LinearWavyProgressIndicator(
+                    ProgressLine(
                         progress = { entry.fraction },
                         trackColor = MaterialTheme.colorScheme.onScrim.copy(alpha = 0.25f),
                         modifier = Modifier
@@ -426,7 +426,7 @@ private fun Thumbnail(entry: WatchProgress) {
         modifier = Modifier
             .width(112.dp)
             .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
     ) {
         AsyncImage(
@@ -445,7 +445,7 @@ private fun Thumbnail(entry: WatchProgress) {
                 Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
         } else if (entry.fraction > 0f) {
-            LinearWavyProgressIndicator(
+            ProgressLine(
                 progress = { entry.fraction },
                 trackColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f),
                 modifier = Modifier

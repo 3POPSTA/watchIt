@@ -368,7 +368,7 @@ fun MiniPlayer(
                         }
                     }
                     // Round while paused, squarer while it plays, and it gives under the finger.
-                    val corner by animateDpAsState(if (isPlaying) 16.dp else 24.dp, ExpressiveMotion.spatialSpec(), label = "Mini play shape")
+                    val corner by animateDpAsState(if (isPlaying) 12.dp else 18.dp, ExpressiveMotion.spatialSpec(), label = "Mini play shape")
                     FilledIconButton(
                         onClick = {
                             haptics.performHapticFeedback(if (isPlaying) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
@@ -376,7 +376,7 @@ fun MiniPlayer(
                         },
                         shapes = IconButtonDefaults.shapes(
                             shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
-                            pressedShape = RoundedCornerShape(12.dp)
+                            pressedShape = RoundedCornerShape(8.dp)
                         ),
                         modifier = Modifier.size(48.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(

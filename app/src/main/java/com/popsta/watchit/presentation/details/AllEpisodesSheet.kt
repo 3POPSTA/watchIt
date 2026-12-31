@@ -45,13 +45,11 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -86,10 +84,12 @@ import com.popsta.watchit.domain.model.WatchProgress
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.LibraryEmptyState
 import com.popsta.watchit.presentation.components.LocalSearchField
+import com.popsta.watchit.presentation.components.buttonShapes
+import com.popsta.watchit.ui.theme.BadgeShape
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
  * Every episode of a season too long for the title's page. It opens on the episode to watch next,
@@ -128,7 +128,7 @@ internal fun AllEpisodesSheet(
                     Text(
                         stringResource(R.string.details_episodes),
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() }
                     )
                     val watched = released.count(seen)
@@ -163,7 +163,7 @@ internal fun AllEpisodesSheet(
                         modifier = Modifier.align(Alignment.Center).padding(24.dp)
                     ) {
                         Text(stringResource(R.string.episodes_failed_body), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-                        FilledTonalButton(onClick = { viewModel.loadSeason(failed) }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_try_again)) }
+                        FilledTonalButton(onClick = { viewModel.loadSeason(failed) }, shapes = buttonShapes()) { Text(stringResource(R.string.action_try_again)) }
                     }
                     shown.isEmpty() -> LibraryEmptyState(
                         icon = Icons.Default.SearchOff,
@@ -264,7 +264,7 @@ private fun EpisodeScroller(
                         list.animateScrollToItem(nextIndex)
                     }
                 },
-                shapes = ButtonDefaults.shapesFor(56.dp),
+                shapes = buttonShapes(),
                 elevation = ButtonDefaults.elevatedButtonElevation(),
                 modifier = Modifier.heightIn(min = 56.dp)
             ) {
@@ -359,12 +359,12 @@ private fun ScrollHandle(list: LazyListState, shown: List<EpisodeDto>, dragging:
                         alpha = bubble.coerceIn(0f, 1f)
                     }
             ) {
-                Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = at() * 720f }.background(MaterialTheme.colorScheme.primary, MaterialShapes.Cookie9Sided.toShape()))
+                Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = at() * 720f }.background(MaterialTheme.colorScheme.primary, BadgeShape))
                 val index = (at() * shown.lastIndex).roundToInt().coerceIn(0, shown.lastIndex.coerceAtLeast(0))
                 Text(
                     "${shown.getOrNull(index)?.episodeNumber ?: ""}",
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary,
                     maxLines = 1
                 )

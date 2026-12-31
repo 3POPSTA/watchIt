@@ -49,7 +49,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -86,6 +85,8 @@ import com.popsta.watchit.data.images.TmdbImages
 import com.popsta.watchit.data.remote.model.EpisodeDto
 import com.popsta.watchit.domain.model.WatchProgress
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.ProgressLine
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.details.isReleased
 import com.popsta.watchit.presentation.player.NextEpisodeTarget
 import kotlin.math.ceil
@@ -178,7 +179,7 @@ internal fun EpisodeStrip(
                     Text(
                         stringResource(R.string.details_episodes),
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         color = Color.White,
                         modifier = Modifier.weight(1f).semantics { heading() }
                     )
@@ -207,7 +208,7 @@ internal fun EpisodeStrip(
 @Composable
 private fun StripEpisode(episode: EpisodeDto, playing: Boolean, progress: WatchProgress?, onClick: () -> Unit) {
     val out = episode.isReleased()
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(18.dp)
     Column(Modifier.width(208.dp).clip(shape).clickable(enabled = out, onClick = onClick)) {
         Box(
             Modifier
@@ -234,7 +235,7 @@ private fun StripEpisode(episode: EpisodeDto, playing: Boolean, progress: WatchP
                     tint = Color.White,
                     modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(24.dp)
                 )
-                progress != null && progress.fraction > 0f -> LinearWavyProgressIndicator(
+                progress != null && progress.fraction > 0f -> ProgressLine(
                     progress = { progress.fraction },
                     trackColor = Color.White.copy(alpha = 0.4f),
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp)
@@ -244,7 +245,7 @@ private fun StripEpisode(episode: EpisodeDto, playing: Boolean, progress: WatchP
         Text(
             "${episode.episodeNumber}. ${episode.name}",
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = if (playing) FontWeight.Black else FontWeight.SemiBold,
+            fontWeight = if (playing) FontWeight.Bold else FontWeight.SemiBold,
             color = Color.White.copy(alpha = if (out) 1f else 0.6f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -301,7 +302,7 @@ internal fun UpNextTakeover(target: NextEpisodeTarget, sameSeason: Boolean, fall
             Text(
                 text = nextLabel(target, sameSeason),
                 style = if (roomy) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = if (roomy) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
@@ -333,7 +334,7 @@ internal fun UpNextTakeover(target: NextEpisodeTarget, sameSeason: Boolean, fall
                 }
                 TextButton(
                     onClick = onCancel,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = buttonShapes(),
                     colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.next_not_now), style = MaterialTheme.typography.titleMedium) }

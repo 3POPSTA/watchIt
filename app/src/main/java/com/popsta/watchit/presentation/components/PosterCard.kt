@@ -21,14 +21,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,7 +61,7 @@ fun Modifier.squish(interaction: InteractionSource, amount: Float = 0.955f): Mod
 }
 
 /**
- * A poster that opens a title. It squeezes when pressed, its corners soften, and the picture itself
+ * A poster that opens a title. It gives when pressed, its corners soften, and the picture itself
  * travels to the title page. [row] names where the card sits, since a title can be in many rows.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -84,7 +82,7 @@ fun PosterCard(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val haptics = LocalHapticFeedback.current
-    val corner by animateDpAsState(if (pressed) 32.dp else 22.dp, ExpressiveMotion.spatialSpec(), label = "Poster corner")
+    val corner by animateDpAsState(if (pressed) 20.dp else 14.dp, ExpressiveMotion.spatialSpec(), label = "Poster corner")
     val origin = "$row/$mediaType:$id"
     val shape = RoundedCornerShape(corner.coerceAtLeast(0.dp))
     Column(
@@ -146,7 +144,7 @@ fun PosterCard(
                 maxLines = 2,
                 minLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp, start = 6.dp, end = 6.dp)
+                modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp)
             )
         }
     }
@@ -158,7 +156,7 @@ fun ShelfHeader(
     title: String,
     modifier: Modifier = Modifier,
     detail: String? = null,
-    horizontal: Dp = 20.dp,
+    horizontal: Dp = 16.dp,
     top: Dp = 32.dp,
     onMore: (() -> Unit)? = null
 ) {
@@ -184,26 +182,25 @@ fun ShelfHeader(
             .semantics { heading() }
     ) {
         Column(Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                // Right after the name, since the name is what it opens.
+                if (onMore != null) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 2.dp).graphicsLayer { translationX = nudge.toPx() }.size(24.dp)
+                    )
+                }
+            }
             if (detail != null) {
                 Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        if (onMore != null) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp, vertical = 7.dp)
-                        .graphicsLayer { translationX = nudge.toPx() }
-                        .size(18.dp)
-                )
             }
         }
     }

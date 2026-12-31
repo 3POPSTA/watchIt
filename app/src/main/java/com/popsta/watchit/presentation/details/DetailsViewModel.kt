@@ -1,8 +1,5 @@
 package com.popsta.watchit.presentation.details
 
-import com.popsta.watchit.data.repository.TitleArt
-import com.popsta.watchit.data.repository.TitleArtRepository
-import kotlinx.coroutines.flow.flow
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -10,16 +7,16 @@ import androidx.lifecycle.viewModelScope
 import com.popsta.watchit.R
 import com.popsta.watchit.data.images.ArtworkPrefetcher
 import com.popsta.watchit.data.images.TmdbImages
-import com.popsta.watchit.data.remote.model.AnimeDetailsDto
-import com.popsta.watchit.data.local.entity.WatchLaterEntity
-import com.popsta.watchit.data.local.entity.ReminderEntity
-import com.popsta.watchit.data.remote.model.SeasonDetailsDto
-import com.popsta.watchit.data.remote.model.AiringEpisodeDto
-import com.popsta.watchit.data.remote.model.EpisodeDto
-import com.popsta.watchit.data.remote.model.toAnimeDto
-import com.popsta.watchit.data.local.entity.DownloadEntity
 import com.popsta.watchit.data.local.dao.CustomListSummary
 import com.popsta.watchit.data.local.entity.CustomListItemEntity
+import com.popsta.watchit.data.local.entity.DownloadEntity
+import com.popsta.watchit.data.local.entity.ReminderEntity
+import com.popsta.watchit.data.local.entity.WatchLaterEntity
+import com.popsta.watchit.data.remote.model.AiringEpisodeDto
+import com.popsta.watchit.data.remote.model.AnimeDetailsDto
+import com.popsta.watchit.data.remote.model.EpisodeDto
+import com.popsta.watchit.data.remote.model.SeasonDetailsDto
+import com.popsta.watchit.data.remote.model.toAnimeDto
 import com.popsta.watchit.data.repository.CustomListRepository
 import com.popsta.watchit.data.repository.ReminderRepository
 import com.popsta.watchit.data.repository.TitleRatingRepository
@@ -38,22 +35,23 @@ import com.popsta.watchit.domain.repository.WatchProgressRepository
 import com.popsta.watchit.presentation.player.session.PlaybackSession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.Job
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class DetailsViewModel @Inject constructor(
@@ -68,7 +66,6 @@ class DetailsViewModel @Inject constructor(
     private val settings: AppSettingsStore,
     private val artworkPrefetcher: ArtworkPrefetcher,
     private val playbackSession: PlaybackSession,
-    private val titleArtRepository: TitleArtRepository,
     @ApplicationContext private val context: Context,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -78,11 +75,6 @@ class DetailsViewModel @Inject constructor(
     
     private val _uiState = MutableStateFlow<DetailsUiState>(DetailsUiState.Loading)
     val uiState: StateFlow<DetailsUiState> = _uiState.asStateFlow()
-
-    /** The title's logo and clean poster. Fetched beside the details, and only for a screen that shows them. */
-    val titleArt: StateFlow<TitleArt?> = flow { emit(titleArtRepository.find(mediaType, animeId) ?: TitleArt()) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
 
     val isWatchLater: StateFlow<Boolean> = watchLaterRepository.isWatchLater(animeId)
         .stateIn(

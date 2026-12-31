@@ -27,7 +27,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -58,6 +57,7 @@ import com.popsta.watchit.presentation.components.LibraryEmptyState
 import com.popsta.watchit.presentation.components.LibraryHeader
 import com.popsta.watchit.presentation.components.LocalSearchField
 import com.popsta.watchit.presentation.components.PosterCard
+import com.popsta.watchit.presentation.components.ProgressLine
 import com.popsta.watchit.presentation.components.SkeletonBox
 import com.popsta.watchit.presentation.components.bottomContentPadding
 import com.popsta.watchit.presentation.components.byWidth
@@ -156,7 +156,7 @@ fun WatchLaterScreen(
             }
 
             when {
-                state.isLoading -> items(9, key = { "skeleton:$it" }) { SkeletonBox(Modifier.fillMaxWidth().aspectRatio(0.68f), shape = RoundedCornerShape(22.dp)) }
+                state.isLoading -> items(9, key = { "skeleton:$it" }) { SkeletonBox(Modifier.fillMaxWidth().aspectRatio(0.68f), shape = RoundedCornerShape(14.dp)) }
                 state.totalCount == 0 -> item(key = "empty", span = fullWidth) {
                     LibraryEmptyState(
                         icon = Icons.Default.BookmarkBorder,
@@ -222,7 +222,7 @@ private fun SavedCard(item: SavedItem, onOpen: () -> Unit, onRemove: () -> Unit,
                             color = MaterialTheme.colorScheme.surface,
                             modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp)
                         ) {
-                            LinearWavyProgressIndicator(progress = { latest.fraction }, modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp))
+                            ProgressLine(progress = { latest.fraction }, modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp))
                         }
                     }
                 }

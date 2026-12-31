@@ -105,9 +105,12 @@ What reaches across features:
 
 ## Design
 
-Material 3 Expressive first: prefer expressive components (`LoadingIndicator`, `SegmentedListItem`,
-`ToggleButton`, carousels, `HorizontalFloatingToolbar`) over hand-built equivalents. Use
-`MaterialTheme.colorScheme` roles and `ExpressiveShapes`; no random hard-coded colors. Artwork does
+The phone and tablet look is WatchIt's own, built on Material 3 components: flat tonal surfaces, rows
+in groups (outer corners 20, inner 4, gap 2), one badge shape (`BadgeShape`, the logo's rounded
+square), left-aligned titles, straight progress lines (`ProgressLine`), buttons from `buttonShapes()`,
+Manrope for all text. No cookie or flower shapes outside profile pictures, no wavy lines, no
+full-screen artwork behind centred titles. Use `MaterialTheme.colorScheme` roles and
+`ExpressiveShapes`; no random hard-coded colors. Artwork does
 real work on Home, Details and the player. Keep edge-to-edge, 48dp touch targets, headings marked for
 screen readers, and meaningful content descriptions. Design references (guidelines, M3 Expressive
 guides, component list) live in `docs/design/`.

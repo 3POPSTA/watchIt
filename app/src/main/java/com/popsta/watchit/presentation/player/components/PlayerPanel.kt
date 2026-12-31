@@ -3,7 +3,6 @@
 package com.popsta.watchit.presentation.player.components
 
 import androidx.activity.compose.BackHandler
-import com.popsta.watchit.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,7 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,11 +59,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.popsta.watchit.ui.theme.ExpressiveShapes
+import com.popsta.watchit.R
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.delay
 
 /**
@@ -201,7 +201,7 @@ fun PanelHeader(
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Black
+                fontWeight = FontWeight.Bold
             )
             subtitle?.let {
                 Text(

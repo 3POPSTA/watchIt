@@ -44,13 +44,11 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.WideNavigationRail
@@ -63,7 +61,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -74,8 +71,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -115,9 +110,9 @@ import com.popsta.watchit.presentation.marketplace.MarketplaceScreen
 import com.popsta.watchit.presentation.marketplace.SourcesPage
 import com.popsta.watchit.presentation.person.PersonScreen
 import com.popsta.watchit.presentation.player.PlayerScreen
-import com.popsta.watchit.presentation.player.session.MiniPlayer
 import com.popsta.watchit.presentation.player.session.CarryVideoAway
 import com.popsta.watchit.presentation.player.session.LocalVideoFlight
+import com.popsta.watchit.presentation.player.session.MiniPlayer
 import com.popsta.watchit.presentation.player.session.MiniPlayerViewModel
 import com.popsta.watchit.presentation.player.session.RisingDock
 import com.popsta.watchit.presentation.player.session.VideoFlightOverlay
@@ -244,7 +239,6 @@ fun AppNavigation(
     // Something on the page has taken the whole screen, so the tabs step aside.
     var pageCovered by remember { mutableStateOf(false) }
     val pageTint = remember { PageTint() }
-    var dockedBarHeightPx by remember { mutableIntStateOf(0) }
 
     fun openTab(route: String) {
         navController.navigate(route) {
@@ -794,16 +788,15 @@ fun AppNavigation(
             val showTabs = dockTab != null && isCompact && !pageCovered
             val dockInsets = WindowInsets.safeDrawing.union(WindowInsets.navigationBarsIgnoringVisibility)
             val safeBottom = dockInsets.asPaddingValues().calculateBottomPadding()
-            val dockedHeight = with(LocalDensity.current) {
-                if (dockedBarHeightPx > 0) dockedBarHeightPx.toDp() else safeBottom + DockedBarFallbackHeight
-            }
+            // Joined to the bottom edge of a phone, unless Settings says it floats. A tablet has its rail,
+            // so there it only ever carries the video, and floats.
+            val attached = isCompact && dockedNavBar
             // The dock makes room for the video as soon as it sets off, but may only take it once it is
             // there. A player that leaves without a flight keeps the video until it is gone.
             val videoReady = !playerOnScreen || flight.landed
             val showPlayer = (flight.active || (!isOnPlayer && videoReady)) && (nowPlaying != null || pendingPlayback != null)
-            val dockTabs = showTabs && !dockedNavBar
             val dockBottom by animateDpAsState(
-                targetValue = if (showTabs && dockedNavBar) dockedHeight + 8.dp else safeBottom + 12.dp,
+                targetValue = if (attached) 0.dp else safeBottom + 12.dp,
                 // The video is aimed at the dock's resting place, which must not move meanwhile.
                 animationSpec = if (flight.active) snap() else ExpressiveMotion.spatialSpec(),
                 label = "Dock clearance"
@@ -815,7 +808,7 @@ fun AppNavigation(
             var playingArtwork by remember { mutableStateOf<String?>(null) }
             LaunchedEffect(playingItem) { playingItem?.let { playingArtwork = it.posterPath ?: it.backdropPath } }
             androidx.compose.animation.AnimatedVisibility(
-                visible = (!isOnPlayer || flight.active) && (dockTabs || showPlayer),
+                visible = (!isOnPlayer || flight.active) && (showTabs || showPlayer),
                 // With a flight, RisingDock moves it.
                 enter = if (flight.active) EnterTransition.None else slideInVertically(dockSlide) { it } + fadeIn(dockFade),
                 exit = if (flight.liftsDock) ExitTransition.None else slideOutVertically(dockSlide) { it } + fadeOut(dockFade),
@@ -823,16 +816,19 @@ fun AppNavigation(
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(dockInsets.only(WindowInsetsSides.Horizontal))
                     .offset { IntOffset(0, -dockBottom.coerceAtLeast(0.dp).roundToPx()) }
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = if (attached) 0.dp else 16.dp)
             ) {
                 RisingDock(flight) {
                 AppDock(
                     state = dockState,
-                    showTabs = dockTabs,
-                    selected = dockTab,
+                    showTabs = showTabs,
+                    // Kept while the bar leaves, so its marker doesn't vanish first.
+                    selected = dockTab ?: lastTab,
                     onTab = ::onTab,
                     playingArtwork = playingArtwork,
-                    showPlayer = showPlayer
+                    showPlayer = showPlayer,
+                    attached = attached,
+                    footRoom = if (attached) safeBottom else 0.dp
                 ) {
                     MiniPlayer(
                         viewModel = miniPlayerViewModel,
@@ -854,28 +850,6 @@ fun AppNavigation(
                         }
                     )
                 }
-                }
-            }
-
-            // Standard bar docked to the bottom edge, chosen in Settings instead of the floating dock.
-            androidx.compose.animation.AnimatedVisibility(
-                visible = showTabs && dockedNavBar,
-                enter = slideInVertically { it } + fadeIn(),
-                exit = slideOutVertically { it } + fadeOut(),
-                modifier = Modifier.align(Alignment.BottomCenter)
-            ) {
-                ShortNavigationBar(
-                    modifier = Modifier.onSizeChanged { dockedBarHeightPx = it.height }
-                ) {
-                    DockTab.entries.forEach { tab ->
-                        val selected = tab == (dockTab ?: lastTab)
-                        ShortNavigationBarItem(
-                            selected = selected,
-                            onClick = { onTab(tab) },
-                            icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.label)) }
-                        )
-                    }
                 }
             }
 
@@ -923,9 +897,6 @@ private fun NavGraphBuilder.screen(
 ) = composable(route = route, arguments = arguments) { entry ->
     CompositionLocalProvider(LocalScreenTransition provides this) { content(entry) }
 }
-
-/** Height of the docked bar above the navigation bar inset, used until it has been measured. */
-private val DockedBarFallbackHeight = 64.dp
 
 @Composable
 private fun OfflineBanner(showDownloadsAction: Boolean, onOpenDownloads: () -> Unit) {

@@ -23,7 +23,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,6 +43,7 @@ import com.popsta.watchit.domain.model.StreamAudio
 import com.popsta.watchit.domain.model.StreamQuality
 import com.popsta.watchit.domain.model.VideoServer
 import com.popsta.watchit.presentation.components.ExpressiveMotion
+import com.popsta.watchit.presentation.components.ProgressLine
 import com.popsta.watchit.presentation.player.ServersState
 import com.popsta.watchit.presentation.player.sourceOrigin
 
@@ -134,13 +134,13 @@ private fun Looking(state: ServersState.Resolving, modifier: Modifier) {
         label = "Looked in"
     )
     val colors = MaterialTheme.colorScheme
-    Surface(color = colors.secondaryContainer, contentColor = colors.onSecondaryContainer, shape = RoundedCornerShape(28.dp), modifier = modifier.fillMaxWidth()) {
+    Surface(color = colors.secondaryContainer, contentColor = colors.onSecondaryContainer, shape = RoundedCornerShape(20.dp), modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(18.dp)) {
             LoadingIndicator(color = colors.onSecondaryContainer, modifier = Modifier.size(44.dp))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.player_checking_sources), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                Text(stringResource(R.string.player_checking_sources), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.player_results_as_respond), style = MaterialTheme.typography.bodyMedium)
-                LinearWavyProgressIndicator(
+                ProgressLine(
                     progress = { done.coerceIn(0f, 1f) },
                     color = colors.onSecondaryContainer,
                     trackColor = colors.onSecondaryContainer.copy(alpha = 0.2f),
@@ -183,12 +183,12 @@ private fun SourceCard(server: VideoServer, selected: Boolean, first: Boolean, l
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(width = 68.dp, height = 48.dp)
-                    .background(if (selected) colors.primary else colors.secondaryContainer, RoundedCornerShape(18.dp))
+                    .background(if (selected) colors.primary else colors.secondaryContainer, RoundedCornerShape(12.dp))
             ) {
                 Text(
                     if (server.quality == StreamQuality.UNKNOWN) stringResource(R.string.sheet_auto) else server.quality.label,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = if (selected) colors.onPrimary else colors.onSecondaryContainer,
                     maxLines = 1
                 )

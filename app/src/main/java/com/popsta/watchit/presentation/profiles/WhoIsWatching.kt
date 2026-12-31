@@ -39,12 +39,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -93,9 +91,10 @@ import androidx.compose.ui.unit.dp
 import com.popsta.watchit.R
 import com.popsta.watchit.domain.model.Profile
 import com.popsta.watchit.domain.model.ProfilePicture
-import com.popsta.watchit.presentation.components.rememberBackPeek
 import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.SeedTheme
+import com.popsta.watchit.presentation.components.buttonShapes
+import com.popsta.watchit.presentation.components.rememberBackPeek
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.hypot
 import kotlinx.coroutines.delay
@@ -202,7 +201,7 @@ fun WhoIsWatchingScreen(
                     Text(
                         text = stringResource(R.string.pf_who_watching),
                         style = if (short) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .padding(top = if (short) 12.dp else 40.dp, bottom = if (short) 8.dp else 24.dp)
@@ -241,7 +240,7 @@ fun WhoIsWatchingScreen(
             }
             FilledTonalButton(
                 onClick = { guarded(action = onManage) { onManage() } },
-                shapes = ButtonDefaults.shapes(),
+                shapes = buttonShapes(),
                 modifier = Modifier.padding(top = 8.dp, bottom = 20.dp).heightIn(min = 52.dp)
             ) {
                 Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -348,7 +347,7 @@ private fun FaceTile(
         Text(
             text = profile.name,
             style = if (size >= 160.dp) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
-            fontWeight = if (selected) FontWeight.Black else FontWeight.Bold,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Bold,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -430,7 +429,7 @@ private fun Welcome(profile: Profile, from: Rect?, progress: () -> Float, color:
             Text(
                 stringResource(R.string.pf_hey, profile.name),
                 style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.Bold,
                 color = color,
                 textAlign = TextAlign.Center,
                 maxLines = 2,

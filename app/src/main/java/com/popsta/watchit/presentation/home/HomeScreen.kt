@@ -1,18 +1,19 @@
 package com.popsta.watchit.presentation.home
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,21 +22,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,17 +48,12 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.carousel.CarouselItemScope
-import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
-import androidx.compose.material3.carousel.HorizontalUncontainedCarousel
-import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -71,13 +65,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -86,13 +73,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.popsta.watchit.data.images.TmdbImages
 import com.popsta.watchit.R
+import com.popsta.watchit.data.images.TmdbImages
 import com.popsta.watchit.data.remote.model.AnimeDto
 import com.popsta.watchit.data.remote.model.distinctTitles
 import com.popsta.watchit.data.remote.model.listKey
@@ -103,20 +91,16 @@ import com.popsta.watchit.presentation.components.ExpressiveMotion
 import com.popsta.watchit.presentation.components.LibraryEmptyState
 import com.popsta.watchit.presentation.components.OnReselect
 import com.popsta.watchit.presentation.components.PosterCard
-import com.popsta.watchit.presentation.components.ShareTint
 import com.popsta.watchit.presentation.components.ShelfHeader
 import com.popsta.watchit.presentation.components.SkeletonBox
 import com.popsta.watchit.presentation.components.TitlePreview
 import com.popsta.watchit.presentation.components.TitlePreviews
 import com.popsta.watchit.presentation.components.bottomContentPadding
+import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.byWidth
 import com.popsta.watchit.presentation.components.isCompactWidth
-import com.popsta.watchit.presentation.components.rememberArtworkScheme
-import com.popsta.watchit.presentation.components.rememberArtworkSeed
-import com.popsta.watchit.ui.theme.ArtworkBehindStatusBar
+import com.popsta.watchit.presentation.components.squish
 import com.popsta.watchit.ui.theme.ExpressiveShapes
-import com.popsta.watchit.ui.theme.LocalAmoledBlack
-import com.popsta.watchit.ui.theme.onScrim
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -153,8 +137,6 @@ fun HomeScreen(
         latestCover(help != null)
         onDispose { latestCover(false) }
     }
-    val overHero by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-    ArtworkBehindStatusBar(overHero && help == null && (uiState as? HomeUiState.Success)?.hero?.isNotEmpty() == true)
     OnReselect(scrollToTop) { listState.animateScrollToItem(0) }
     val undoLabel = stringResource(R.string.action_undo)
     val hide: (AnimeDto) -> Unit = { anime ->
@@ -184,9 +166,6 @@ fun HomeScreen(
 
             is HomeUiState.Success -> {
                 val pager = rememberPagerState { state.hero.size }
-                val scrolled: () -> Float = {
-                    if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat() else HERO_GONE
-                }
                 val refresh = rememberPullToRefreshState()
                 PullToRefreshBox(
                     isRefreshing = state.isRefreshing,
@@ -199,38 +178,25 @@ fun HomeScreen(
                             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding()
                         )
                     },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(
-                            if (state.hero.isEmpty()) {
-                                Modifier
-                            } else {
-                                val glow = heroGlow(state.hero, pager, scrolled)
-                                ShareTint(glow)
-                                Modifier.drawBehind(glow)
-                            }
-                        )
+                    modifier = Modifier.fillMaxSize()
                 ) {
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        // Clears the dock.
+                        // Clears the bar at the foot.
                         contentPadding = PaddingValues(bottom = bottomContentPadding)
                     ) {
-                        item(key = "hero") {
-                            Box {
-                                if (state.hero.isNotEmpty()) {
-                                    HomeHero(
-                                        items = state.hero,
-                                        art = heroArt,
-                                        pager = pager,
-                                        progress = continueWatching,
-                                        scrolled = scrolled,
-                                        onOpen = open,
-                                        onPlay = { item, progress -> if (progress != null) onResume(progress) else onPlay(item.kind, item.id) }
-                                    )
-                                }
-                                HomeTopBar(profile, onSettingsClick, onSwitchProfile, onKidsTap)
+                        item(key = "top") { HomeTopBar(profile, onSettingsClick, onSwitchProfile, onKidsTap) }
+                        if (state.hero.isNotEmpty()) {
+                            item(key = "hero") {
+                                HomeHero(
+                                    items = state.hero,
+                                    art = heroArt,
+                                    pager = pager,
+                                    progress = continueWatching,
+                                    onOpen = open,
+                                    onPlay = { item, progress -> if (progress != null) onResume(progress) else onPlay(item.kind, item.id) }
+                                )
                             }
                         }
 
@@ -313,7 +279,7 @@ fun HomeScreen(
 
         SnackbarHost(
             hostState = snackbarHostState,
-            // Above the dock.
+            // Above the bar at the foot.
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = bottomContentPadding)
@@ -324,154 +290,89 @@ fun HomeScreen(
 /** The screens that help with choosing, which cover Home while they are open. */
 private enum class HomeHelp { PICK, TIME }
 
-/** Reported as the scroll distance once the hero has left the screen. */
-private const val HERO_GONE = 100_000f
-
-/**
- * Lights the page with the colours of the title in the hero. The light moves from one title's colour
- * to the next with the finger and scrolls away with the hero.
- */
-@Composable
-private fun heroGlow(items: List<AnimeDto>, pager: PagerState, scrolled: () -> Float): DrawScope.() -> Unit {
-    val background = MaterialTheme.colorScheme.background
-    val strength = if (LocalAmoledBlack.current) 0.3f else 0.62f
-    val glows = items.map { item ->
-        key(item.titleKey) {
-            val scheme = rememberArtworkScheme(item.posterPath)
-            // Black and white artwork has no colour of its own, and then the page stays as it is.
-            val known = rememberArtworkSeed(item.posterPath) != null
-            animateColorAsState(
-                if (known) lerp(background, scheme.primaryContainer, strength) else background,
-                ExpressiveMotion.effectsSpec(),
-                label = "Glow"
-            )
-        }
-    }
-    val height = heroHeight
-    return glow@{
-        val hero = height.toPx()
-        val end = hero + 420.dp.toPx()
-        val top = -scrolled()
-        if (top + end <= 0f) return@glow
-        val at = (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, glows.lastIndex.toFloat())
-        val from = at.toInt()
-        val color = lerp(glows[from].value, glows[(from + 1).coerceAtMost(glows.lastIndex)].value, at - from)
-        drawRect(Brush.verticalGradient(0f to color, hero / end to color, 1f to color.copy(alpha = 0f), startY = top, endY = top + end))
-    }
-}
-
 // region Rails
 
-/** 0 for a sliver at the carousel's edge, 1 for the focused card; used to fade text in. */
-@OptIn(ExperimentalMaterial3Api::class)
-private val CarouselItemScope.focus: Float
-    get() {
-        val info = carouselItemDrawInfo
-        return if (info.maxSize > info.minSize) {
-            ((info.size - info.minSize) / (info.maxSize - info.minSize)).coerceIn(0f, 1f)
-        } else {
-            1f
-        }
-    }
-
+/** Posters with their place on a tab in the corner. */
 @Composable
 private fun RankedRail(row: String, items: List<AnimeDto>, onOpen: (AnimeDto) -> Unit, onHide: (AnimeDto) -> Unit) {
-    val posterWidth = byWidth(compact = 138.dp, medium = 160.dp, expanded = 176.dp)
-    val posterHeight = posterWidth / 0.68f
+    val posterWidth = byWidth(compact = 144.dp, medium = 160.dp, expanded = 176.dp)
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         itemsIndexed(items.distinctTitles(), key = { _, anime -> anime.listKey() }) { index, anime ->
             var menuOpen by remember { mutableStateOf(false) }
-            val numeral = rememberNumeral(index + 1, posterHeight * 0.46f)
-            // The number leans on the corner of its poster and stands a little lower.
-            Box(
-                Modifier
-                    .size(width = posterWidth + numeral.width * 0.55f, height = posterHeight + 9.dp)
-                    // A layer of its own, for the edge the number cuts out of the poster.
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            ) {
+            Box(Modifier.animateItem()) {
                 PosterCard(
                     mediaType = anime.kind,
                     id = anime.id,
-                    title = stringResource(R.string.ranked_title, index + 1, anime.name),
+                    title = anime.name,
                     posterPath = anime.posterPath,
                     backdropPath = anime.backdropPath,
                     row = row,
-                    showTitle = false,
                     onOpen = { onOpen(anime) },
                     onLongPress = { menuOpen = true },
-                    modifier = Modifier.align(Alignment.TopEnd).width(posterWidth)
+                    modifier = Modifier.width(posterWidth),
+                    overlay = {
+                        Surface(
+                            shape = RoundedCornerShape(topEnd = 14.dp, bottomStart = 14.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.align(Alignment.BottomStart)
+                        ) {
+                            Text(
+                                "${index + 1}",
+                                style = MaterialTheme.typography.headlineMedium,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.widthIn(min = 44.dp).padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
                 )
-                // Nothing to read here: the title says the number.
-                RankNumeral(numeral, anime.posterPath, Modifier.align(Alignment.BottomStart))
                 NotInterestedMenu(menuOpen, onDismiss = { menuOpen = false }, onHide = { onHide(anime) })
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Wide pictures with the name under them. */
 @Composable
 private fun LandscapeRail(items: List<AnimeDto>, onOpen: (AnimeDto) -> Unit, onHide: (AnimeDto) -> Unit) {
-    val card: @Composable CarouselItemScope.(Int) -> Unit = { index -> LandscapeCard(items[index], onOpen, onHide) }
-    if (isCompactWidth) {
-        // A phone is too narrow for cards of several widths: they'd all be slivers with half a name.
-        HorizontalUncontainedCarousel(
-            state = rememberCarouselState { items.size },
-            itemWidth = 296.dp,
-            itemSpacing = 8.dp,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            modifier = Modifier.fillMaxWidth().height(176.dp),
-            content = card
-        )
-    } else {
-        HorizontalMultiBrowseCarousel(
-            state = rememberCarouselState { items.size },
-            preferredItemWidth = byWidth(compact = 300.dp, medium = 380.dp, expanded = 420.dp),
-            itemSpacing = 8.dp,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            modifier = Modifier.fillMaxWidth().height(byWidth(compact = 176.dp, medium = 220.dp, expanded = 240.dp)),
-            content = card
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CarouselItemScope.LandscapeCard(anime: AnimeDto, onOpen: (AnimeDto) -> Unit, onHide: (AnimeDto) -> Unit) {
-    var menuOpen by remember { mutableStateOf(false) }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .maskClip(ExpressiveShapes.extraLarge)
-            .titleClickable(anime, onOpen) { menuOpen = true }
+    val width = byWidth(compact = 252.dp, medium = 300.dp, expanded = 340.dp)
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        NotInterestedMenu(menuOpen, onDismiss = { menuOpen = false }, onHide = { onHide(anime) })
-        AsyncImage(
-            model = TmdbImages.url("w1280", anime.backdropPath),
-            contentDescription = anime.name,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to MaterialTheme.colorScheme.scrim.copy(alpha = 0.8f)))
-        )
-        Text(
-            text = anime.name,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.onScrim,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-                .graphicsLayer { alpha = focus }
-        )
+        items(items.distinctTitles(), key = { it.listKey() }) { anime ->
+            var menuOpen by remember { mutableStateOf(false) }
+            val interaction = remember { MutableInteractionSource() }
+            Column(
+                Modifier
+                    .animateItem()
+                    .width(width)
+                    .squish(interaction)
+                    .titleClickable(anime, interaction, onOpen) { menuOpen = true }
+            ) {
+                NotInterestedMenu(menuOpen, onDismiss = { menuOpen = false }, onHide = { onHide(anime) })
+                AsyncImage(
+                    model = TmdbImages.url("w780", anime.backdropPath),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                )
+                Text(
+                    text = anime.name,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp)
+                )
+            }
+        }
     }
 }
 
@@ -554,9 +455,16 @@ private fun MatchRail(matches: List<MatchUi>, onOpen: (AnimeDto) -> Unit) {
 /** Tap opens the title; long-press opens its menu. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Modifier.titleClickable(anime: AnimeDto, onOpen: (AnimeDto) -> Unit, onLongPress: () -> Unit): Modifier {
+private fun Modifier.titleClickable(
+    anime: AnimeDto,
+    interaction: MutableInteractionSource,
+    onOpen: (AnimeDto) -> Unit,
+    onLongPress: () -> Unit
+): Modifier {
     val haptics = LocalHapticFeedback.current
     return combinedClickable(
+        interactionSource = interaction,
+        indication = null,
         onClickLabel = stringResource(R.string.misc_open_title, anime.name),
         onLongClickLabel = stringResource(R.string.misc_more_options),
         onLongClick = {
@@ -591,7 +499,7 @@ fun SectionHeader(title: String, topPadding: Dp = 28.dp) {
     Text(
         text = title,
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Black,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier
             .padding(start = 24.dp, end = 24.dp, top = topPadding, bottom = 14.dp)
@@ -609,7 +517,7 @@ private fun HomeError(onRetry: () -> Unit, onOpenDownloads: () -> Unit) {
             body = stringResource(R.string.home_error_body),
             action = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onRetry, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 56.dp)) {
+                    Button(onClick = onRetry, shapes = buttonShapes(), modifier = Modifier.heightIn(min = 56.dp)) {
                         Text(stringResource(R.string.action_try_again), style = MaterialTheme.typography.titleMedium)
                     }
                     TextButton(onClick = onOpenDownloads) { Text(stringResource(R.string.home_error_downloads)) }
@@ -643,31 +551,22 @@ internal fun genreName(id: Int): String? = when (id) {
     else -> null
 }
 
-/** The shape of Home (artwork, title, buttons, a shelf) so nothing jumps when the real thing arrives. */
+/** The shape of Home (name, feature card, a shelf) so nothing jumps when the real thing arrives. */
 @Composable
 private fun HomeSkeleton() {
-    Column(modifier = Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().height(heroHeight)) {
-            SkeletonBox(Modifier.fillMaxSize(), shape = RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
-            val quiet = MaterialTheme.colorScheme.surfaceContainer
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 34.dp)
-            ) {
-                Box(Modifier.size(width = 230.dp, height = 58.dp).clip(RoundedCornerShape(20.dp)).background(quiet))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(width = 148.dp, height = 56.dp).clip(CircleShape).background(quiet))
-                    Box(Modifier.size(width = 112.dp, height = 56.dp).clip(CircleShape).background(quiet))
-                }
-            }
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(Modifier.padding(start = 16.dp, top = 14.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            SkeletonBox(Modifier.size(36.dp), shape = ExpressiveShapes.small)
+            SkeletonBox(Modifier.padding(start = 10.dp).size(width = 104.dp, height = 24.dp), shape = ExpressiveShapes.extraSmall)
         }
+        val feature = Modifier.padding(horizontal = FeatureEdge).fillMaxWidth()
+        SkeletonBox(if (isCompactWidth) feature.aspectRatio(0.78f) else feature.height(wideFeatureHeight), shape = ExpressiveShapes.extraLarge)
         SkeletonBox(
-            modifier = Modifier.padding(start = 20.dp, top = 32.dp, bottom = 16.dp).size(width = 200.dp, height = 26.dp),
-            shape = ExpressiveShapes.small
+            modifier = Modifier.padding(start = 16.dp, top = 40.dp, bottom = 16.dp).size(width = 180.dp, height = 22.dp),
+            shape = ExpressiveShapes.extraSmall
         )
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            repeat(3) { SkeletonBox(modifier = Modifier.size(width = 132.dp, height = 194.dp), shape = RoundedCornerShape(22.dp)) }
+            repeat(3) { SkeletonBox(modifier = Modifier.size(width = 132.dp, height = 194.dp), shape = ExpressiveShapes.medium) }
         }
     }
 }
