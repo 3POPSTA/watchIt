@@ -116,7 +116,7 @@ echo "TMDB_API_KEY=your_key_here" >> local.properties
 ./gradlew installDebug
 ```
 
-Without a key the app falls back to TMDB's `DEMO_KEY`, which is heavily rate-limited.
+The key is required: without one the app still builds, but no titles load.
 
 ## Tech stack
 

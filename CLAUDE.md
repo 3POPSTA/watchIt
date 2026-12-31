@@ -15,7 +15,7 @@ When a doc and the code disagree, trust the code, then fix the doc.
 ./gradlew :app:testDebugUnitTest      # JVM unit tests
 ```
 
-`local.properties` holds `TMDB_API_KEY` (falls back to `DEMO_KEY`) and optionally
+`local.properties` holds `TMDB_API_KEY` (without it the build uses `DEMO_KEY`, which TMDB refuses, so no titles load) and optionally
 `VIDKING_API_BASE_URL`. `assembleRelease` signs when `WATCHIT_KEYSTORE_PATH`,
 `WATCHIT_KEYSTORE_PASSWORD`, `WATCHIT_KEY_ALIAS` and `WATCHIT_KEY_PASSWORD` are set in the
 environment.

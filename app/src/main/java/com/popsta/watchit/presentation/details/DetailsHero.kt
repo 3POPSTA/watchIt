@@ -52,8 +52,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -190,24 +193,26 @@ private fun DetailsFacts(details: AnimeDetailsDto, isMovie: Boolean, modifier: M
     }
     val rating = details.voteAverage.takeIf { it > 0 }?.let { String.format(Locale.getDefault(), "%.1f", it) }
     val spoken = listOfNotNull(rating?.let { stringResource(R.string.cd_rated_format, it) }).plus(parts).joinToString(". ")
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = spoken }
-    ) {
+    val strong = SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+    Row(modifier = modifier.semantics(mergeDescendants = true) { contentDescription = spoken }) {
         if (rating != null) {
-            Icon(Icons.Default.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-            Text(
-                " $rating" + if (parts.isEmpty()) "" else "  ·  ",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
+            Icon(
+                Icons.Default.Star,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 2.dp, end = 4.dp).size(16.dp)
             )
         }
+        // One text, so a second line starts under the rating; each fact stays in one piece.
         Text(
-            parts.joinToString("  ·  "),
+            buildAnnotatedString {
+                rating?.let { withStyle(strong) { append(it) } }
+                if (rating != null && parts.isNotEmpty()) append("\u00A0 · ")
+                append(parts.joinToString("\u00A0 · ") { it.replace(' ', '\u00A0') })
+            },
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis
         )
     }
