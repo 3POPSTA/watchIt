@@ -35,13 +35,13 @@ You need Android 8.0 or newer. Each release lists SHA-256 checksums in `SHA256SU
 <table>
   <tr>
     <td align="center"><img src="screenshots/home.jpg" width="240" alt="Home"><br><sub>Home</sub></td>
-    <td align="center"><img src="screenshots/home-shelves.jpg" width="240" alt="Pick up where you left off"><br><sub>Pick up where you left off</sub></td>
+    <td align="center"><img src="screenshots/home-shelves.jpg" width="240" alt="Top 10 this week"><br><sub>Top 10 this week</sub></td>
     <td align="center"><img src="screenshots/search.jpg" width="240" alt="Search by mood"><br><sub>Search by mood</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="screenshots/details.jpg" width="240" alt="Title page"><br><sub>Title page</sub></td>
     <td align="center"><img src="screenshots/episodes.jpg" width="240" alt="Episodes"><br><sub>Episodes</sub></td>
-    <td align="center"><img src="screenshots/library.jpg" width="240" alt="Your stuff"><br><sub>Your stuff</sub></td>
+    <td align="center"><img src="screenshots/settings.jpg" width="240" alt="Settings"><br><sub>Settings</sub></td>
   </tr>
 </table>
 
