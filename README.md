@@ -20,39 +20,28 @@ quality switching, subtitles, dubs, downloads and picture-in-picture.
 
 Made by [3POPSTA](https://github.com/3POPSTA).
 
-## Screenshots
+## Install
 
-<p align="center">
-  <img src="screenshots/player-fullscreen.jpg" width="740" alt="Full-screen player"><br><sub>Full-screen player</sub>
-</p>
+1. On your phone, open the [latest release](https://github.com/3POPSTA/watchIt/releases/latest) and
+   download an APK. `WatchIt-arm64-v8a.apk` is right for almost every phone from the last few years;
+   if it won't install, take `WatchIt-universal.apk`, which runs on all of them.
+2. Open the file. The first time, Android asks you to let your browser install apps.
+3. Later versions are offered inside the app, and your lists and progress stay where they are.
+
+You need Android 8.0 or newer. Each release lists SHA-256 checksums in `SHA256SUMS.txt`.
+
+## Screenshots
 
 <table>
   <tr>
-    <td align="center"><img src="screenshots/home-continue.jpg" width="240" alt="Pick up where you left off"><br><sub>Pick up where you left off</sub></td>
-    <td align="center"><img src="screenshots/home-shelves.jpg" width="240" alt="Made for you, and the top 10"><br><sub>Made for you, and the top 10</sub></td>
+    <td align="center"><img src="screenshots/home.jpg" width="240" alt="Home"><br><sub>Home</sub></td>
+    <td align="center"><img src="screenshots/home-shelves.jpg" width="240" alt="Pick up where you left off"><br><sub>Pick up where you left off</sub></td>
+    <td align="center"><img src="screenshots/search.jpg" width="240" alt="Search by mood"><br><sub>Search by mood</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="screenshots/details.jpg" width="240" alt="Title page"><br><sub>Title page</sub></td>
     <td align="center"><img src="screenshots/episodes.jpg" width="240" alt="Episodes"><br><sub>Episodes</sub></td>
-    <td align="center"><img src="screenshots/details-more.jpg" width="240" alt="Cast and trailers"><br><sub>Cast and trailers</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots/player.jpg" width="240" alt="Player"><br><sub>Player</sub></td>
-    <td align="center"><img src="screenshots/player-settings.jpg" width="240" alt="Playback settings"><br><sub>Playback settings</sub></td>
-    <td align="center"><img src="screenshots/player-mini.jpg" width="240" alt="Mini player"><br><sub>Mini player</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots/search.jpg" width="240" alt="Search by mood"><br><sub>Search by mood</sub></td>
-    <td align="center"><img src="screenshots/search-results.jpg" width="240" alt="Search results"><br><sub>Search results</sub></td>
-    <td align="center"><img src="screenshots/genre.jpg" width="240" alt="Genre page"><br><sub>Genre page</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots/cant-decide.jpg" width="240" alt="Can't decide?"><br><sub>Can't decide?</sub></td>
-    <td align="center"><img src="screenshots/short-on-time.jpg" width="240" alt="Short on time?"><br><sub>Short on time?</sub></td>
     <td align="center"><img src="screenshots/library.jpg" width="240" alt="Your stuff"><br><sub>Your stuff</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screenshots/history.jpg" width="240" alt="History"><br><sub>History</sub></td>
   </tr>
 </table>
 
