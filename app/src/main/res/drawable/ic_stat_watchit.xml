@@ -1,23 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The mark in one color, for the status bar and small places. Pure white on transparent, so it can be tinted. -->
+<!-- The mark in one color, for the status bar and small places. Fewer, larger holes than the icon, so they stay open at this size. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <group
-        android:pivotX="0"
-        android:pivotY="0"
-        android:scaleX="0.36"
-        android:scaleY="0.36"
-        android:translateX="-7.44"
-        android:translateY="-7.44">
+        android:scaleX="0.035"
+        android:scaleY="0.035"
+        android:translateX="12"
+        android:translateY="12">
         <path
-            android:pathData="M24.5,50.6 C32,38.4 42,31.5 54,31.5 C66,31.5 76,38.4 83.5,50.6 Q85.6,54 83.5,57.4 C76,69.6 66,76.5 54,76.5 C42,76.5 32,69.6 24.5,57.4 Q22.4,54 24.5,50.6 Z M54,37.5 A16.5,16.5 0 1,1 54,70.5 A16.5,16.5 0 1,1 54,37.5 Z"
+            android:pathData="M-286,-256 A30,30 0 0,1 -256,-286 V-246 A10,10 0 0,0 -246,-236 H-211 A10,10 0 0,0 -201,-246 V-286 H-171 V-237 A30,30 0 0,0 -141,-207 H141 A30,30 0 0,0 171,-237 V-286 H201 V-246 A10,10 0 0,0 211,-236 H246 A10,10 0 0,0 256,-246 V-286 A30,30 0 0,1 286,-256 V256 A30,30 0 0,1 256,286 V246 A10,10 0 0,0 246,236 H211 A10,10 0 0,0 201,246 V286 H171 V237 A30,30 0 0,0 141,207 H-141 A30,30 0 0,0 -171,237 V286 H-201 V246 A10,10 0 0,0 -211,236 H-246 A10,10 0 0,0 -256,246 V286 A30,30 0 0,1 -286,256 Z M-141,-164 H141 A30,30 0 0,1 171,-134 V134 A30,30 0 0,1 141,164 H-141 A30,30 0 0,1 -171,134 V-134 A30,30 0 0,1 -141,-164 Z M-246,-190 H-211 A10,10 0 0,1 -201,-180 V-128 A10,10 0 0,1 -211,-118 H-246 A10,10 0 0,1 -256,-128 V-180 A10,10 0 0,1 -246,-190 Z M211,-190 H246 A10,10 0 0,1 256,-180 V-128 A10,10 0 0,1 246,-118 H211 A10,10 0 0,1 201,-128 V-180 A10,10 0 0,1 211,-190 Z M-246,-36 H-211 A10,10 0 0,1 -201,-26 V26 A10,10 0 0,1 -211,36 H-246 A10,10 0 0,1 -256,26 V-26 A10,10 0 0,1 -246,-36 Z M211,-36 H246 A10,10 0 0,1 256,-26 V26 A10,10 0 0,1 246,36 H211 A10,10 0 0,1 201,26 V-26 A10,10 0 0,1 211,-36 Z M-246,118 H-211 A10,10 0 0,1 -201,128 V180 A10,10 0 0,1 -211,190 H-246 A10,10 0 0,1 -256,180 V128 A10,10 0 0,1 -246,118 Z M211,118 H246 A10,10 0 0,1 256,128 V180 A10,10 0 0,1 246,190 H211 A10,10 0 0,1 201,180 V128 A10,10 0 0,1 211,118 Z"
             android:fillType="evenOdd"
             android:fillColor="#FFFFFFFF" />
         <path
-            android:pathData="M48.6,47.2 Q48.6,44.2 51.2,45.7 L62.9,52.4 Q65.6,54 62.9,55.6 L51.2,62.3 Q48.6,63.8 48.6,60.8 Z"
+            android:pathData="M-90,-92 A20,20 0 0,1 -60,-109 L99,-17.3 A20,20 0 0,1 99,17.3 L-60,109 A20,20 0 0,1 -90,92 Z"
+            android:fillType="evenOdd"
             android:fillColor="#FFFFFFFF" />
     </group>
 </vector>

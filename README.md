@@ -9,7 +9,7 @@
 Browse what's trending, pick up where you left off, and watch with a real player:
 quality switching, subtitles, dubs, downloads and picture-in-picture.
 
-[![Latest release](https://img.shields.io/github/v/release/3POPSTA/watchIt?color=0B5552&label=release)](https://github.com/3POPSTA/watchIt/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/3POPSTA/watchIt?color=0A4740&label=release)](https://github.com/3POPSTA/watchIt/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-062B2A)](LICENSE)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)

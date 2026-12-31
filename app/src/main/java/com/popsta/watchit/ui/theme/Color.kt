@@ -3,7 +3,7 @@ package com.popsta.watchit.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /** The deep teal behind the app's mark; the same value as `brand_background` in colors.xml. */
-val BrandBackground = Color(0xFF0B5552)
+val BrandBackground = Color(0xFF0A4740)
 
 // AMOLED theme: a true black page with teal-tinted containers above it.
 val AmoledBackground = Color(0xFF000000)

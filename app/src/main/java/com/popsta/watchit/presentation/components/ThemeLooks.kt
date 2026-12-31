@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
@@ -55,9 +56,11 @@ internal fun AppMark(size: Dp, modifier: Modifier = Modifier) {
         modifier
             .size(size)
             .clip(BadgeShape)
-            .background(BrandBackground)
+            .background(BrandBackground),
+        contentAlignment = Alignment.Center
     ) {
-        Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.fillMaxSize())
+        // A launcher shows only the middle two thirds of the layer, so the rest is let run over the edge here too.
+        Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(size * 1.6f))
     }
 }
 
