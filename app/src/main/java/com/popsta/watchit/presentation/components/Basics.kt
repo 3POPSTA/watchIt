@@ -1,5 +1,11 @@
 package com.popsta.watchit.presentation.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonShapes
@@ -48,3 +54,12 @@ fun ProgressLine(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.secondaryContainer
 ) = LinearProgressIndicator(modifier = modifier, color = color, trackColor = trackColor, strokeCap = StrokeCap.Round)
+
+/** Keeps the clock readable on a page that scrolls under it. Goes over the list, at the top. */
+@Composable
+fun StatusBarCover(modifier: Modifier = Modifier) = Spacer(
+    modifier
+        .fillMaxWidth()
+        .windowInsetsTopHeight(WindowInsets.statusBars)
+        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.94f))
+)

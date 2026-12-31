@@ -93,6 +93,7 @@ import com.popsta.watchit.presentation.components.OnReselect
 import com.popsta.watchit.presentation.components.PosterCard
 import com.popsta.watchit.presentation.components.ShelfHeader
 import com.popsta.watchit.presentation.components.SkeletonBox
+import com.popsta.watchit.presentation.components.StatusBarCover
 import com.popsta.watchit.presentation.components.TitlePreview
 import com.popsta.watchit.presentation.components.TitlePreviews
 import com.popsta.watchit.presentation.components.bottomContentPadding
@@ -245,6 +246,7 @@ fun HomeScreen(
                         }
                     }
                 }
+                StatusBarCover()
                 AnimatedVisibility(
                     visible = help == HomeHelp.PICK,
                     enter = fadeIn(ExpressiveMotion.finiteEffectsSpec()) + scaleIn(ExpressiveMotion.finiteEffectsSpec(), initialScale = 0.94f),

@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -65,19 +66,20 @@ private fun GenreCard(genre: BrowseGenre, title: AnimeDto?, icon: ImageVector, o
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = modifier.squish(interaction, 0.96f)
         ) {
-            Row(Modifier.heightIn(min = 76.dp).padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.heightIn(min = 76.dp).padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(genre.labelRes),
-                    style = MaterialTheme.typography.titleSmall,
+                    // A long name in some languages is parted with a hyphen, never just cut.
+                    style = MaterialTheme.typography.titleSmall.copy(hyphens = Hyphens.Auto),
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                    modifier = Modifier.weight(1f).padding(end = 4.dp)
                 )
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(width = 44.dp, height = 60.dp)
+                        .size(width = 40.dp, height = 58.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f))
                 ) {

@@ -1,5 +1,7 @@
 package com.popsta.watchit.presentation.navigation
 
+import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedVisibility
@@ -101,6 +103,7 @@ import com.popsta.watchit.presentation.components.LocalScreenTransition
 import com.popsta.watchit.presentation.components.LocalSharedTransition
 import com.popsta.watchit.presentation.components.LocalWindowWidthClass
 import com.popsta.watchit.presentation.components.PageTint
+import com.popsta.watchit.presentation.components.StatusBarCover
 import com.popsta.watchit.presentation.details.DetailsScreen
 import com.popsta.watchit.presentation.downloads.DownloadsScreen
 import com.popsta.watchit.presentation.home.HomeScreen
@@ -454,6 +457,8 @@ fun AppNavigation(
                         focusTrigger = focusTrigger,
                         onOpenGenre = { genre -> navController.navigate(Screen.Genre.createRoute(genre)) }
                     )
+                    // A page centres what it holds, so the strip is told where to go.
+                    Box(Modifier.fillMaxSize()) { StatusBarCover() }
                 }
 
                 // A genre tapped on a title page: the same screen, but on top, so Back returns to the title.
@@ -499,6 +504,8 @@ fun AppNavigation(
                         onBrowse = { openTab(Screen.Home) },
                         scrollToTop = scrollToTop
                     )
+                    // A page centres what it holds, so the strip is told where to go.
+                    Box(Modifier.fillMaxSize()) { StatusBarCover() }
                 }
 
                 screen(Screen.WatchLater.route) {
@@ -791,6 +798,13 @@ fun AppNavigation(
             // Joined to the bottom edge of a phone, unless Settings says it floats. A tablet has its rail,
             // so there it only ever carries the video, and floats.
             val attached = isCompact && dockedNavBar
+            // The system shades its button strip so it can be read over a page. Over an attached bar that
+            // would only paint the foot of the bar another colour.
+            val window = LocalActivity.current?.window
+            val barUnderButtons = attached && showTabs
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                LaunchedEffect(window, barUnderButtons) { window?.isNavigationBarContrastEnforced = !barUnderButtons }
+            }
             // The dock makes room for the video as soon as it sets off, but may only take it once it is
             // there. A player that leaves without a flight keeps the video until it is gone.
             val videoReady = !playerOnScreen || flight.landed

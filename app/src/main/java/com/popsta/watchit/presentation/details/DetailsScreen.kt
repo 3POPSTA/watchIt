@@ -311,7 +311,7 @@ fun DetailsScreen(
                                         }
                                     }
                                 } else {
-                                    item(key = "main") { main(details, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
+                                    item(key = "main") { main(details, Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp)) }
                                     item(key = "about") { about(details, Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp)) }
                                 }
                                 val next = details.nextEpisodeToAir?.takeIf { !isMovie && it.airDate != null }
@@ -708,8 +708,7 @@ private fun CastRail(cast: List<CastDto>, onOpenPerson: (Int) -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
