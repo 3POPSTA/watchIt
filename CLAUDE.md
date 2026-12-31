@@ -118,7 +118,8 @@ guides, component list) live in `docs/design/`.
   scripts outside the repo; add tests when behavior needs guarding.
 - Don't drive the app on the emulator unless asked; the maintainer tests. `installDebug` when asked.
 - Never use emojis: not in code, comments, commits, PRs, changelogs or messages sent anywhere.
-- Commit and push only when asked. End commit messages with the attribution trailer in use.
+- Commit and push only when asked. Never credit an AI tool in a commit
+  or pull request: no `Co-Authored-By` trailer and no "generated with" line.
 - This is a Windows checkout (Git Bash and PowerShell, `core.autocrlf`). Don't pass long or
   multi-line text inline: PowerShell here-strings given to `git commit -F -` become a pathspec,
   and long Git Bash heredocs full of non-ASCII text fail with "unexpected EOF". Write commit

@@ -56,8 +56,8 @@ jobs:
           set -euo pipefail
 
           # read -a splits on whitespace without pathname expansion, which the
-          # bracketed bot logins need: unquoted `claude[bot]` is a glob pattern.
-          read -r -a TRUSTED <<< "${REPO_OWNER} claude claude[bot] claude-bot claude-code[bot] ${EXTRA_TRUSTED//,/ }"
+          # bracketed bot logins need: unquoted `name[bot]` is a glob pattern.
+          read -r -a TRUSTED <<< "${REPO_OWNER} ${EXTRA_TRUSTED//,/ }"
 
           actor_is_trusted() {
             local candidate
