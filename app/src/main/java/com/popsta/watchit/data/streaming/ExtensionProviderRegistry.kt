@@ -3,20 +3,20 @@ package com.popsta.watchit.data.streaming
 import com.popsta.watchit.data.extensions.BundledExtensionCatalog
 import com.popsta.watchit.data.streaming.anime.AnikotoProvider
 import com.popsta.watchit.data.streaming.anime.AnimeEpisodeMapper
+import com.popsta.watchit.data.streaming.anime.AnimeGGProvider
 import com.popsta.watchit.data.streaming.anime.AnimePaheProvider
+import com.popsta.watchit.data.streaming.anime.AnimeSiteSpec
 import com.popsta.watchit.data.streaming.anime.AnipmBetaProvider
 import com.popsta.watchit.data.streaming.anime.AnipmDefaultProvider
-import com.popsta.watchit.data.streaming.hosters.HosterExtractors
-import com.popsta.watchit.data.streaming.anime.AnimeGGProvider
-import com.popsta.watchit.data.streaming.anime.FourAnimoProvider
-import com.popsta.watchit.data.streaming.anime.AnimeSiteSpec
 import com.popsta.watchit.data.streaming.anime.CloudflareClearance
+import com.popsta.watchit.data.streaming.anime.FourAnimoProvider
 import com.popsta.watchit.data.streaming.anime.MegaplayExtractor
 import com.popsta.watchit.data.streaming.anime.ReAnimeProvider
+import com.popsta.watchit.data.streaming.hosters.HosterExtractors
 import com.popsta.watchit.data.streaming.providers.SiteSearchProvider
 import com.popsta.watchit.data.streaming.providers.SiteSearchSpec
-import com.popsta.watchit.data.streaming.providers.VidkingDirectApi
 import com.popsta.watchit.data.streaming.providers.StremioAddonProvider
+import com.popsta.watchit.data.streaming.providers.VidkingDirectApi
 import com.popsta.watchit.data.streaming.providers.VidkingDirectProvider
 import com.popsta.watchit.data.streaming.providers.VidkingServerSpec
 import com.popsta.watchit.data.streaming.providers.WebEmbedProvider
@@ -27,14 +27,15 @@ import com.popsta.watchit.domain.model.ExtensionManifest
 import com.popsta.watchit.domain.model.MarketplaceExtension
 import com.popsta.watchit.domain.model.MediaIdentity
 import com.popsta.watchit.domain.model.SourceOrigin
+import com.popsta.watchit.domain.model.StreamAudio
 import com.popsta.watchit.domain.model.VideoServer
 import com.popsta.watchit.domain.repository.ExtensionRepository
-import kotlinx.serialization.json.Json
-import okhttp3.OkHttpClient
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
+import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 
 /** A provider that knows which marketplace extension it came from. */
 class ExtensionStreamProvider(
@@ -44,7 +45,9 @@ class ExtensionStreamProvider(
     /** The extension's manifest version; a different one may find different streams. */
     val versionCode: Int = 0,
     /** Stamped on every server this provider finds, so the player can say where it came from. */
-    val origin: SourceOrigin? = null
+    val origin: SourceOrigin? = null,
+    /** The language the extension says it is in ("Hindi"), or "Multi". */
+    val language: String? = null
 ) : StreamProvider {
     override val id: String = delegate.id
     override val displayName: String = delegate.displayName
@@ -54,9 +57,17 @@ class ExtensionStreamProvider(
     override suspend fun resolve(identity: MediaIdentity): Result<List<VideoServer>> {
         // Every installed source passes through here, so this is where a stream URL with a
         // local scheme is refused (see isRemoteMediaUrl).
-        val result = delegate.resolve(identity).map { it.withRemoteUrlsOnly() }
+        val result = delegate.resolve(identity).map { servers -> servers.withRemoteUrlsOnly().map(::withLanguage) }
         val stamp = origin ?: return result
         return result.map { servers -> servers.map { it.copy(origin = stamp) } }
+    }
+
+    /** A server that says nothing about its audio speaks the language its source is made for. */
+    private fun withLanguage(server: VideoServer): VideoServer {
+        val saysNothing = SpokenLanguage.codes(server).isEmpty() &&
+            (server.audio == StreamAudio.UNKNOWN || server.audio == StreamAudio.DUB)
+        val own = SpokenLanguage.code(language)
+        return if (saysNothing && own != null) server.copy(languages = listOf(own)) else server
     }
 }
 
@@ -100,6 +111,7 @@ class ExtensionProviderRegistry @Inject constructor(
                     delegate = delegate,
                     priority = position,
                     versionCode = extension.manifest.versionCode,
+                    language = extension.manifest.language,
                     origin = SourceOrigin(
                         extensionName = extension.manifest.name,
                         repoName = repo?.name.orEmpty(),

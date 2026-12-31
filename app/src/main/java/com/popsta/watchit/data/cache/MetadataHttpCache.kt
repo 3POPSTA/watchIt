@@ -132,3 +132,17 @@ class ForceRefreshInterceptor : Interceptor {
         return chain.proceed(request.newBuilder().cacheControl(CacheControl.FORCE_NETWORK).build())
     }
 }
+
+/** Answers from the cache alone, however stale, so Home can show its last lists while new ones load. */
+class SavedOnlyInterceptor : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response = chain.proceed(
+        chain.request().newBuilder()
+            .cacheControl(
+                CacheControl.Builder()
+                    .onlyIfCached()
+                    .maxStale(MetadataCachePolicy.MAX_STALE_SECONDS.toInt(), TimeUnit.SECONDS)
+                    .build()
+            )
+            .build()
+    )
+}

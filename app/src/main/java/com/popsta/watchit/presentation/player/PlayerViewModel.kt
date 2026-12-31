@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -95,6 +96,13 @@ import androidx.mediarouter.media.MediaRouteSelector
 import javax.inject.Inject
 
 private const val MAX_AUTOMATIC_FAILOVERS = 3
+
+/** A stream that has sent no video by now is as good as dead: some hosts accept a request and stay silent. */
+private const val SILENT_STREAM_MS = 7_000L
+
+/** A stream that sends video but still hasn't started by now makes way for another one. */
+private const val SLOW_STREAM_MS = 15_000L
+private const val START_CHECK_MS = 500L
 /** How many of the next episode's links are checked ahead of time; each costs a request or three. */
 private const val WARM_PROBED_SERVERS = 3
 private const val STREAM_REFRESH_AGE_MS = 6 * 60 * 60 * 1_000L
@@ -315,7 +323,10 @@ class PlayerViewModel @Inject constructor(
     /** Audio language the user last picked (for example `en` for dubs); applied to new streams. */
     val preferredAudioLanguage: StateFlow<String?> = playerPreferences.audioLanguage
 
-    fun setPreferredAudioLanguage(language: String?) = playerPreferences.setAudioLanguage(language)
+    /** A track that names no language says nothing about what to play next time. */
+    fun setPreferredAudioLanguage(language: String?) {
+        if (language != null) playerPreferences.setAudioLanguage(language)
+    }
 
     /**
      * Subtitle language the user last picked, [SUBTITLES_OFF] if they turned subtitles off, or
@@ -650,7 +661,8 @@ class PlayerViewModel @Inject constructor(
                         title = details.name,
                         season = seasonNumber,
                         episode = currentEpisodeNumber,
-                        year = details.date.take(4).toIntOrNull()
+                        year = details.date.take(4).toIntOrNull(),
+                        originalLanguage = details.originalLanguage
                     )
                     currentIdentity = identity
                     if (resolveStreams) startResolution(identity)
@@ -811,6 +823,57 @@ class PlayerViewModel @Inject constructor(
         }.joinAll()
     }
 
+    init {
+        viewModelScope.launch { _activeServer.collectLatest { server -> server?.let { watchStart(it) } } }
+    }
+
+    /**
+     * Moves on from an automatic pick that neither starts nor fails. Failing links report an error
+     * and are handled by [onPlaybackError]; a host that goes silent never does, and the viewer was
+     * left looking at a spinner. A source the viewer picked is theirs to wait for.
+     */
+    private suspend fun watchStart(server: VideoServer) {
+        var waited = 0L
+        while (!playbackStarted && server.id != userChosenServerId) {
+            delay(START_CHECK_MS)
+            // Paused, casting or offline: the wait is not the host's doing.
+            if (castStatus.value.isCasting || connection.value != StreamConnection.FINE ||
+                !playbackSession.player.playWhenReady
+            ) continue
+            waited += START_CHECK_MS
+            val silent = playbackSession.player.totalBufferedDuration <= 0L
+            if (waited < (if (silent) SILENT_STREAM_MS else SLOW_STREAM_MS)) continue
+            if (playbackStarted || _activeServer.value?.id != server.id) return
+            val next = ServerChoice.standIn(
+                audioToKeep ?: server,
+                availableServers().filterNot { it.id == server.id || it.id in failedServerIds },
+                isDead = { deadLinks.isDead(it.url) }
+            )?.takeIf { ServerChoice.audioFit(audioToKeep ?: server, it) != ServerChoice.OTHER_AUDIO }
+            if (next != null && automaticFailovers < MAX_AUTOMATIC_FAILOVERS) {
+                automaticFailovers++
+                if (audioToKeep == null) audioToKeep = server
+                failedServerIds += server.id
+                if (silent) deadLinks.markDead(server.url)
+                _activeServer.value = next
+                setActiveId(next.id)
+                return
+            }
+            // Nothing else to try and nothing coming in: ask the backup sources, once. A stream
+            // that is only slow keeps going, since it may still be the best there is.
+            val searching = _serversState.value is ServersState.Resolving
+            if (silent && !searching && !backupSourcesSearched) {
+                val identity = currentIdentity ?: return
+                backupSourcesSearched = true
+                automaticFailovers = 0
+                failedServerIds += server.id
+                deadLinks.markDead(server.url)
+                _activeServer.value = null
+                startResolution(identity, includeFallbacks = true)
+                return
+            }
+        }
+    }
+
     /**
      * The first automatic pick for this load, checked while the player opens it. A link that
      * answers dead is skipped quietly, before ExoPlayer spends its own timeouts and retries on it
@@ -879,6 +942,7 @@ class PlayerViewModel @Inject constructor(
         val server = _activeServer.value ?: return
         streamingRepository.rememberServer(identity, server)
         streamingRepository.rememberWorkingSource(identity, server)
+        if (server.id == userChosenServerId) streamingRepository.rememberChosenAudio(identity, server)
     }
 
     fun onPlaybackError(error: PlaybackException? = null) {

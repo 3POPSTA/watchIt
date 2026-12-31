@@ -18,6 +18,8 @@ data class VideoServer(
     val mimeType: String? = null,
     /** Intro/outro times the source itself provides; preferred over AniSkip. */
     val skipSegments: List<SkipSegment> = emptyList(),
+    /** Every spoken language the source names, as names or ISO codes; empty when it names none. */
+    val languages: List<String> = emptyList(),
     /** The installed extension that found this server and the repository it came from. */
     val origin: SourceOrigin? = null
 ) {

@@ -20,6 +20,9 @@ interface AnimeRepository {
      */
     suspend fun getCatalog(catalog: AnimeCatalog, forceRefresh: Boolean = false): Result<List<AnimeDto>>
 
+    /** [catalog] as last stored on the device, without asking the network; empty when there is none. */
+    suspend fun getSavedCatalog(catalog: AnimeCatalog): List<AnimeDto>
+
     /**
      * Popular movies and series on [service] in the device's region (US when the device has none),
      * subscription titles only. Cached like [getCatalog]; empty when the service isn't offered there.

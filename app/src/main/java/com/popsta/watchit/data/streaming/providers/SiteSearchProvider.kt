@@ -74,7 +74,12 @@ class SiteSearchProvider(
             .filter { href -> NAVIGATION.none { it in href.lowercase() } }
             .filter { href -> !STATIC_EXT.matches(href.substringAfterLast('.', "")) }
             .distinct()
-            .maxByOrNull { href -> score(href, titleWords) }
+            .map { href -> href to score(href, titleWords) }
+            // No link with a word of the title: the site doesn't have it, and any other page would
+            // keep a browser busy for nothing, or play something else.
+            .filter { (_, score) -> score > 0 }
+            .maxByOrNull { (_, score) -> score }
+            ?.first
     }
 
     private fun score(href: String, titleWords: Set<String>): Int {

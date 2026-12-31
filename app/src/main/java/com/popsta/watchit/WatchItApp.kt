@@ -18,10 +18,11 @@ import com.popsta.watchit.data.settings.AppSettingsStore
 import com.popsta.watchit.data.settings.CacheSize
 import com.popsta.watchit.presentation.widget.ContinueWatchingWidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
-import okhttp3.OkHttpClient
-import okio.Path.Companion.toOkioPath
 import java.io.File
 import javax.inject.Inject
+import okhttp3.Dispatcher
+import okhttp3.OkHttpClient
+import okio.Path.Companion.toOkioPath
 
 @HiltAndroidApp
 class WatchItApp : Application(), SingletonImageLoader.Factory {
@@ -65,7 +66,11 @@ class WatchItApp : Application(), SingletonImageLoader.Factory {
      * sized by the Cache size setting.
      */
     override fun newImageLoader(context: PlatformContext): ImageLoader {
-        val client = OkHttpClient.Builder().dns(appDns).build()
+        val client = OkHttpClient.Builder()
+            .dns(appDns)
+            // All artwork is on one host, and OkHttp's default of 5 at a time filled a screen in rounds.
+            .dispatcher(Dispatcher().apply { maxRequestsPerHost = 16 })
+            .build()
         val directory = File(cacheDir, CacheBudget.IMAGE_DIR)
         // Hilt injects in onCreate; nothing should ask for images before that, but never crash on it.
         val wanted = (if (::appSettingsStore.isInitialized) appSettingsStore.current.cacheSize else CacheSize.STANDARD).imageBytes

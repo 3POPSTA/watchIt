@@ -21,8 +21,10 @@ class PlayerPreferences @Inject constructor(
     private val _captionStyle = MutableStateFlow(loadCaptionStyle())
     val captionStyle: StateFlow<CaptionStyleSettings> = _captionStyle.asStateFlow()
 
-    /** Audio language last picked (for example `en` for dubs), or null to follow each stream. */
-    private val _audioLanguage = MutableStateFlow(prefs.getString(KEY_AUDIO, null))
+    /** Audio language to play when there is a choice: English until another is picked, null to follow each stream. */
+    private val _audioLanguage = MutableStateFlow(
+        prefs.getString(KEY_AUDIO, DEFAULT_AUDIO).takeUnless { it == AUDIO_FOLLOWS_STREAM }
+    )
     val audioLanguage: StateFlow<String?> = _audioLanguage.asStateFlow()
 
     /**
@@ -39,7 +41,7 @@ class PlayerPreferences @Inject constructor(
 
     fun setAudioLanguage(language: String?) {
         _audioLanguage.value = language
-        prefs.edit().putString(KEY_AUDIO, language).apply()
+        prefs.edit().putString(KEY_AUDIO, language ?: AUDIO_FOLLOWS_STREAM).apply()
     }
 
     /** [language] null forgets the choice, so the player decides again (and asks nothing). */
@@ -59,6 +61,10 @@ class PlayerPreferences @Inject constructor(
     companion object {
         /** Stored when the user turned subtitles off; the player's SUBTITLES_OFF has the same value. */
         const val SUBTITLES_OFF = "off"
+
+        private const val DEFAULT_AUDIO = "en"
+        /** Stored for "Let each video decide", so it is told apart from never having chosen. */
+        private const val AUDIO_FOLLOWS_STREAM = "auto"
 
         private const val KEY_CAPTION_STYLE = "caption_style"
         private const val KEY_AUDIO = "preferred_audio_language"

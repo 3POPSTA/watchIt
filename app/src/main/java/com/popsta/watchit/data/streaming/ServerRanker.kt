@@ -12,13 +12,15 @@ internal object ServerRanker {
         /** The user's source order before quality ("search in my order"); otherwise quality first. */
         providerFirst: Boolean = false,
         /** Streaming quality cap in pixels; 0 or Int.MAX_VALUE means no cap. */
-        qualityCapHeight: Int = Int.MAX_VALUE
+        qualityCapHeight: Int = Int.MAX_VALUE,
+        /** How well a server suits the wanted audio language, lower is better ([SpokenLanguage.fit]). */
+        languageFit: (VideoServer) -> Int = { 0 }
     ): List<VideoServer> {
         val merged = linkedMapOf<String, VideoServer>()
         (existing + incoming).forEach { candidate ->
             val key = candidate.url.substringBefore('#')
             val current = merged[key]
-            if (current == null || compare(candidate, current, providerPriorities, providerFirst, qualityCapHeight) < 0) {
+            if (current == null || compare(candidate, current, providerPriorities, providerFirst, qualityCapHeight, languageFit) < 0) {
                 merged[key] = candidate
             }
         }
@@ -27,7 +29,7 @@ internal object ServerRanker {
             when {
                 left.id == preferredServerId && right.id != preferredServerId -> -1
                 right.id == preferredServerId && left.id != preferredServerId -> 1
-                else -> compare(left, right, providerPriorities, providerFirst, qualityCapHeight)
+                else -> compare(left, right, providerPriorities, providerFirst, qualityCapHeight, languageFit)
             }
         }
             // Source lists key their rows by id and crash on a repeat, so a provider that hands out
@@ -54,11 +56,15 @@ internal object ServerRanker {
         right: VideoServer,
         providerPriorities: Map<String, Int>,
         providerFirst: Boolean,
-        qualityCapHeight: Int
+        qualityCapHeight: Int,
+        languageFit: (VideoServer) -> Int
     ): Int {
         val provider = (providerPriorities[left.providerId] ?: Int.MAX_VALUE)
             .compareTo(providerPriorities[right.providerId] ?: Int.MAX_VALUE)
         if (providerFirst && provider != 0) return provider
+        // Being understood matters more than being sharp.
+        val language = languageFit(left).compareTo(languageFit(right))
+        if (language != 0) return language
         // Prefer servers that fit the quality cap.
         val cap = qualityCapHeight.takeIf { it > 0 } ?: Int.MAX_VALUE
         val leftFits = left.quality.fitsHeightCap(cap)

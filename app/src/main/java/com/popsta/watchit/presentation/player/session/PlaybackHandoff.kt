@@ -107,7 +107,8 @@ class PlaybackHandoff @Inject constructor(
                 streamingRepository.resolveServers(identity, includeFallbacks = false, preferLastWorking = true)
                     .catch { error -> Log.w(TAG, "Background source search failed", error) }
                     .collect { progress ->
-                        candidates.value = (candidates.value + progress.servers).distinctBy { it.id }
+                        // The search ranks what it finds, so its order leads.
+                        candidates.value = (progress.servers + candidates.value).distinctBy { it.id }
                         _pending.value?.let { pending ->
                             _pending.value = pending.copy(checked = progress.completedProviders, total = progress.totalProviders)
                         }

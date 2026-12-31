@@ -1,0 +1,34 @@
+# The app's own code for the screens people open first, compiled ahead of time instead of while they
+# scroll. Libraries bring their own profiles. TV, Sources and Settings are left out on purpose.
+HSPLcom/popsta/watchit/*->**(**)**
+Lcom/popsta/watchit/*;
+HSPLcom/popsta/watchit/ui/theme/**->**(**)**
+Lcom/popsta/watchit/ui/theme/**;
+HSPLcom/popsta/watchit/presentation/navigation/**->**(**)**
+Lcom/popsta/watchit/presentation/navigation/**;
+HSPLcom/popsta/watchit/presentation/home/**->**(**)**
+Lcom/popsta/watchit/presentation/home/**;
+HSPLcom/popsta/watchit/presentation/components/**->**(**)**
+Lcom/popsta/watchit/presentation/components/**;
+HSPLcom/popsta/watchit/presentation/details/**->**(**)**
+Lcom/popsta/watchit/presentation/details/**;
+HSPLcom/popsta/watchit/presentation/search/**->**(**)**
+Lcom/popsta/watchit/presentation/search/**;
+HSPLcom/popsta/watchit/presentation/library/**->**(**)**
+Lcom/popsta/watchit/presentation/library/**;
+HSPLcom/popsta/watchit/presentation/player/**->**(**)**
+Lcom/popsta/watchit/presentation/player/**;
+HSPLcom/popsta/watchit/data/settings/**->**(**)**
+Lcom/popsta/watchit/data/settings/**;
+HSPLcom/popsta/watchit/data/remote/**->**(**)**
+Lcom/popsta/watchit/data/remote/**;
+HSPLcom/popsta/watchit/data/repository/**->**(**)**
+Lcom/popsta/watchit/data/repository/**;
+HSPLcom/popsta/watchit/data/cache/**->**(**)**
+Lcom/popsta/watchit/data/cache/**;
+HSPLcom/popsta/watchit/data/streaming/**->**(**)**
+Lcom/popsta/watchit/data/streaming/**;
+HSPLcom/popsta/watchit/di/**->**(**)**
+Lcom/popsta/watchit/di/**;
+HSPLcom/popsta/watchit/domain/**->**(**)**
+Lcom/popsta/watchit/domain/**;

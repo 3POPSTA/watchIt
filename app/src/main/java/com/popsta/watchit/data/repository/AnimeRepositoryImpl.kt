@@ -27,6 +27,8 @@ class AnimeRepositoryImpl @Inject constructor(
     private val api: TmdbApi,
     /** Checks with TMDB before answering; for pull to refresh. */
     @Named(NetworkModule.FRESH_TMDB) private val freshApi: TmdbApi,
+    /** Never asks TMDB, only the cache. */
+    @Named(NetworkModule.SAVED_TMDB) private val savedApi: TmdbApi,
     private val sharedPreferences: SharedPreferences,
     private val json: Json,
     private val kids: KidsContentFilter,
@@ -69,6 +71,10 @@ class AnimeRepositoryImpl @Inject constructor(
             // Offline with nothing in the HTTP cache either: an older list beats an empty Home.
             .recoverCatching { error -> (cached ?: readLegacyCatalog(key))?.items ?: throw error }
     }
+
+    // Not for kids: their filter may have to ask TMDB for age ratings.
+    override suspend fun getSavedCatalog(catalog: AnimeCatalog): List<AnimeDto> =
+        if (kids.isActive) emptyList() else fetchCatalog(catalog, savedApi).getOrDefault(emptyList())
 
     /** A list saved by an older version, until the first successful load replaces it. */
     private fun readLegacyCatalog(key: String): CachedCatalog? = runCatching {

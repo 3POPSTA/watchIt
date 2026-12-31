@@ -5,11 +5,10 @@ import com.popsta.watchit.BuildConfig
 import com.popsta.watchit.data.cache.CacheBudget
 import com.popsta.watchit.data.cache.ForceRefreshInterceptor
 import com.popsta.watchit.data.cache.MetadataCacheHeadersInterceptor
+import com.popsta.watchit.data.cache.SavedOnlyInterceptor
 import com.popsta.watchit.data.cache.StaleIfErrorInterceptor
-import com.popsta.watchit.data.remote.TmdbApi
-import com.popsta.watchit.data.remote.TraktApi
-import com.popsta.watchit.data.remote.TraktTmdbApi
 import com.popsta.watchit.data.remote.GithubApi
+import com.popsta.watchit.data.remote.TmdbApi
 import com.popsta.watchit.data.settings.AppDns
 import com.popsta.watchit.data.settings.AppSettingsStore
 import dagger.Module
@@ -17,18 +16,18 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.io.File
+import java.util.concurrent.TimeUnit
+import javax.inject.Named
+import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
+import okhttp3.Dispatcher
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import javax.inject.Named
-import javax.inject.Singleton
-
-import java.io.File
-import java.util.concurrent.TimeUnit
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -81,6 +80,8 @@ object NetworkModule {
     fun provideOkHttpClient(authInterceptor: Interceptor, dns: AppDns, cache: Cache): OkHttpClient {
         return OkHttpClient.Builder()
             .dns(dns)
+            // Home asks TMDB for a dozen lists at once; OkHttp's 5 per host made them queue.
+            .dispatcher(Dispatcher().apply { maxRequestsPerHost = 12 })
             .cache(cache)
             .addInterceptor(authInterceptor)
             .addInterceptor(StaleIfErrorInterceptor())
@@ -156,7 +157,19 @@ object NetworkModule {
         return retrofit.newBuilder().client(client).build().create(TmdbApi::class.java)
     }
 
+    /** Same cache, but never asks TMDB: whatever was stored, up to 30 days old, or an error. */
+    @Provides
+    @Singleton
+    @Named(SAVED_TMDB)
+    fun provideSavedTmdbApi(@Named("Tmdb") retrofit: Retrofit, okHttpClient: OkHttpClient): TmdbApi {
+        val client = okHttpClient.newBuilder()
+            .addInterceptor(SavedOnlyInterceptor())
+            .build()
+        return retrofit.newBuilder().client(client).build().create(TmdbApi::class.java)
+    }
+
     const val FRESH_TMDB = "TmdbFresh"
+    const val SAVED_TMDB = "TmdbSaved"
 
     @Provides
     @Singleton

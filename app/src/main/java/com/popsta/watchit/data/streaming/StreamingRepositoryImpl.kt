@@ -1,14 +1,20 @@
 package com.popsta.watchit.data.streaming
 
 import android.content.SharedPreferences
+import android.util.Log
+import com.popsta.watchit.data.playback.StreamDataGuard
+import com.popsta.watchit.data.settings.AppSettingsStore
+import com.popsta.watchit.data.settings.PlayerPreferences
+import com.popsta.watchit.data.settings.SourceSearchMode
 import com.popsta.watchit.domain.model.MediaIdentity
 import com.popsta.watchit.domain.model.ServerResolution
 import com.popsta.watchit.domain.model.VideoServer
 import com.popsta.watchit.domain.repository.StreamingRepository
-import android.util.Log
-import com.popsta.watchit.data.playback.StreamDataGuard
-import com.popsta.watchit.data.settings.AppSettingsStore
-import com.popsta.watchit.data.settings.SourceSearchMode
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Named
+import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,20 +25,15 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Named
-import javax.inject.Singleton
 
 @Singleton
 class StreamingRepositoryImpl @Inject constructor(
@@ -42,7 +43,8 @@ class StreamingRepositoryImpl @Inject constructor(
     private val preferences: SharedPreferences,
     private val appSettings: AppSettingsStore,
     private val streamCache: ResolvedStreamCache,
-    private val dataGuard: StreamDataGuard
+    private val dataGuard: StreamDataGuard,
+    private val playerPreferences: PlayerPreferences
 ) : StreamingRepository {
     private val consecutiveFailures = ConcurrentHashMap<String, Int>()
 
@@ -69,6 +71,12 @@ class StreamingRepositoryImpl @Inject constructor(
      * with no streams, or no answer within [REMEMBERED_HEAD_START_MS], the search runs as usual too.
      * A title no source has played yet gets the normal search.
      *
+     * Sources made for another language are asked last, when nothing else suits or on "Find more".
+     * Streams in the wanted audio language ([wantedAudio]) rank first. While others are all there
+     * is, they are held back for [LANGUAGE_HEAD_START_MS], so that a quick source in another
+     * language does not start playing just before one that suits. Not in the user's own order,
+     * where the order decides.
+     *
      * That automatic search (and only that one) answers from [ResolvedStreamCache] when the same
      * sources found streams for this episode a few minutes ago.
      */
@@ -81,6 +89,8 @@ class StreamingRepositoryImpl @Inject constructor(
         val providerPriorities = installedProviders.associate { it.id to it.priority }
         val inOrder = appSettings.current.sourceSearchMode == SourceSearchMode.IN_ORDER
         val cacheable = preferLastWorking && !includeFallbacks
+        val wantedAudio = wantedAudio(identity)
+        val languageFit = { server: VideoServer -> SpokenLanguage.fit(server, wantedAudio, identity.originalLanguage) }
         val sources = sourcesFingerprint(installedProviders, inOrder)
         if (cacheable) {
             streamCache.get(identity, sources)?.let { cached ->
@@ -93,7 +103,8 @@ class StreamingRepositoryImpl @Inject constructor(
                             providerPriorities = providerPriorities,
                             preferredServerId = preferences.getString(preferenceKey(identity), null),
                             providerFirst = inOrder,
-                            qualityCapHeight = appSettings.current.streamMaxHeight
+                            qualityCapHeight = appSettings.current.streamMaxHeight,
+                            languageFit = languageFit
                         )
                     )
                 )
@@ -120,17 +131,24 @@ class StreamingRepositoryImpl @Inject constructor(
         } else {
             enabledProviders.filterNot { it.id == remembered.id }
         }
+        // Sources made for a language nobody asked for go last: they share the few hidden browsers
+        // with the web players, and kept those waiting for as long as a search lasts.
+        val (foreignProviders, suitableProviders) = otherProviders.partition { provider ->
+            val language = SpokenLanguage.code(provider.language)
+            language != null && wantedAudio != null && language != SpokenLanguage.code(wantedAudio) &&
+                language != SpokenLanguage.code(identity.originalLanguage)
+        }
         val directProviders = if (includeFallbacks) {
-            otherProviders
+            suitableProviders
         } else {
-            otherProviders.filterNot(ExtensionStreamProvider::isFallback)
+            suitableProviders.filterNot(ExtensionStreamProvider::isFallback)
         }
         val fallbackProviders = if (includeFallbacks) {
             emptyList()
         } else {
-            otherProviders.filter(ExtensionStreamProvider::isFallback)
+            suitableProviders.filter(ExtensionStreamProvider::isFallback)
         }
-        val firstStageProviders = directProviders.ifEmpty { fallbackProviders }
+        val firstStageProviders = directProviders.ifEmpty { fallbackProviders }.ifEmpty { foreignProviders }
         val deferredFallbackProviders = fallbackProviders.takeIf { directProviders.isNotEmpty() }.orEmpty()
         // Shown straight away, before the id lookup, so the screen says sources are being searched.
         send(
@@ -170,7 +188,8 @@ class StreamingRepositoryImpl @Inject constructor(
                             providerPriorities = providerPriorities,
                             preferredServerId = preferredServerId,
                             providerFirst = inOrder,
-                            qualityCapHeight = appSettings.current.streamMaxHeight
+                            qualityCapHeight = appSettings.current.streamMaxHeight,
+                            languageFit = languageFit
                         )
                     }
                 },
@@ -187,7 +206,7 @@ class StreamingRepositoryImpl @Inject constructor(
         // The title's own source is enough on its own only when it reaches the quality cap the
         // player will apply, which on mobile data can be the stricter data-saving one.
         fun rememberedIsEnough(): Boolean =
-            ServerRanker.reachesQualityCap(servers, effectiveHeightCap())
+            ServerRanker.reachesQualityCap(servers, effectiveHeightCap()) && servers.any { languageFit(it) < SpokenLanguage.OTHER }
 
         if (inOrder && !includeFallbacks) {
             // The user's order exactly, fallbacks included wherever they were placed; only the
@@ -207,7 +226,20 @@ class StreamingRepositoryImpl @Inject constructor(
         var pending = 0
         var total = 0
         var fallbacksStarted = false
+        var foreignStarted = firstStageProviders === foreignProviders
         var headStart: Job? = null
+        var languageWaitOver = wantedAudio == null
+
+        /** Nothing to understand yet: no streams, or only dubs in other languages. */
+        fun nothingSuits() = servers.none { languageFit(it) < SpokenLanguage.OTHER }
+
+        /** What to show for now: streams in another language wait for the wanted one for a moment. */
+        fun shown(isComplete: Boolean): List<VideoServer> {
+            val ready = isComplete || languageWaitOver ||
+                servers.any { it.id == preferredServerId || languageFit(it) < SpokenLanguage.ORIGINAL }
+            return if (ready) servers else emptyList()
+        }
+
         // False while the remembered source is the only one that has been asked.
         var searchStarted = false
 
@@ -221,6 +253,12 @@ class StreamingRepositoryImpl @Inject constructor(
             if (fallbacksStarted || deferredFallbackProviders.isEmpty()) return
             fallbacksStarted = true
             start(deferredFallbackProviders)
+        }
+
+        fun startForeign() {
+            if (foreignStarted || foreignProviders.isEmpty()) return
+            foreignStarted = true
+            start(foreignProviders)
         }
 
         /** The full search: every direct provider at once, fallbacks after their head start. */
@@ -246,16 +284,25 @@ class StreamingRepositoryImpl @Inject constructor(
             null
         }
 
+        val languageDeadline = launch {
+            delay(LANGUAGE_HEAD_START_MS)
+            events.send(ResolutionEvent.LanguageDeadline)
+        }
+
         while (pending > 0) {
             when (val event = events.receive()) {
                 // The remembered source is taking its time: stop waiting on it alone.
                 ResolutionEvent.RememberedDeadline -> if (!searchStarted) {
                     startSearch()
-                    send(progress(servers, total - pending, total, failedProviders, isComplete = false))
+                    send(progress(shown(false), total - pending, total, failedProviders, isComplete = false))
                 }
-                ResolutionEvent.FallbackDeadline -> if (servers.isEmpty()) {
+                ResolutionEvent.LanguageDeadline -> if (!languageWaitOver) {
+                    languageWaitOver = true
+                    if (servers.isNotEmpty()) send(progress(servers, total - pending, total, failedProviders, isComplete = false))
+                }
+                ResolutionEvent.FallbackDeadline -> if (nothingSuits()) {
                     startFallbacks()
-                    send(progress(servers, total - pending, total, failedProviders, isComplete = false))
+                    send(progress(shown(false), total - pending, total, failedProviders, isComplete = false))
                 }
                 is ResolutionEvent.Outcome -> {
                     pending--
@@ -267,14 +314,17 @@ class StreamingRepositoryImpl @Inject constructor(
                         rememberedDeadline?.cancel()
                         if (!rememberedIsEnough()) startSearch()
                     }
-                    // Direct providers are all done and found nothing: fallbacks are the last hope.
-                    if (pending == 0 && servers.isEmpty()) startFallbacks()
-                    publish(progress(servers, total - pending, total, failedProviders, isComplete = pending == 0))
+                    // Direct providers are all done and found nothing that suits: fallbacks are the last hope.
+                    if (pending == 0 && nothingSuits()) startFallbacks()
+                    // Then the ones in other languages; "Find more" always gets to them.
+                    if (pending == 0 && (includeFallbacks || nothingSuits())) startForeign()
+                    publish(progress(shown(pending == 0), total - pending, total, failedProviders, isComplete = pending == 0))
                 }
             }
         }
         rememberedDeadline?.cancel()
         headStart?.cancel()
+        languageDeadline.cancel()
         events.close()
     }
 
@@ -411,6 +461,27 @@ class StreamingRepositoryImpl @Inject constructor(
         return listOf(settings.streamMaxHeight, metered).filter { it > 0 }.minOrNull() ?: 0
     }
 
+    /** The language picked for this title, else the one in Settings; null lets each video decide. */
+    private fun wantedAudio(identity: MediaIdentity): String? {
+        val general = playerPreferences.audioLanguage.value ?: return null
+        return preferences.getString(titleAudioKey(identity), null) ?: general
+    }
+
+    override fun rememberChosenAudio(identity: MediaIdentity, server: VideoServer) {
+        val general = playerPreferences.audioLanguage.value ?: return
+        val editor = preferences.edit()
+        if (SpokenLanguage.fit(server, general, identity.originalLanguage) < SpokenLanguage.ORIGINAL) {
+            editor.remove(titleAudioKey(identity))
+        } else {
+            val language = SpokenLanguage.codes(server).firstOrNull() ?: SpokenLanguage.code(identity.originalLanguage) ?: return
+            editor.putString(titleAudioKey(identity), language)
+        }
+        editor.apply()
+    }
+
+    private fun titleAudioKey(identity: MediaIdentity): String =
+        "$TITLE_AUDIO_KEY:${identity.tmdbType}:${identity.tmdbId}"
+
     /** The source that last played this title: the movie, or any episode of the show. */
     private fun lastWorkingSourceId(identity: MediaIdentity): String? =
         preferences.getString(workingSourceKey(identity), null)
@@ -424,6 +495,7 @@ class StreamingRepositoryImpl @Inject constructor(
 
         /** Direct providers have had [FALLBACK_HEAD_START_MS] on their own. */
         data object FallbackDeadline : ResolutionEvent
+        data object LanguageDeadline : ResolutionEvent
 
         /** The remembered source has had [REMEMBERED_HEAD_START_MS] on its own. */
         data object RememberedDeadline : ResolutionEvent
@@ -435,7 +507,9 @@ class StreamingRepositoryImpl @Inject constructor(
         /** Long enough for a WebView source (native hoster pass, then up to 17 s in the WebView). */
         const val PROVIDER_TIMEOUT_MS = 25_000L
         const val ID_LOOKUP_TIMEOUT_MS = 8_000L
-        const val FALLBACK_HEAD_START_MS = 8_000L
+        const val FALLBACK_HEAD_START_MS = 3_000L
+        const val LANGUAGE_HEAD_START_MS = 4_000L
+        const val TITLE_AUDIO_KEY = "title_audio"
 
         /** How long the source that played last time is waited on before the others start too. */
         const val REMEMBERED_HEAD_START_MS = 10_000L

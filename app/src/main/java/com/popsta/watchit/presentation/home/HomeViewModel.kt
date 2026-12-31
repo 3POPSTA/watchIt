@@ -1,9 +1,5 @@
 package com.popsta.watchit.presentation.home
 
-import com.popsta.watchit.data.repository.TitleArt
-import com.popsta.watchit.data.repository.TitleArtRepository
-import kotlinx.coroutines.flow.transformLatest
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,42 +9,47 @@ import com.popsta.watchit.data.images.TmdbImages
 import com.popsta.watchit.data.local.entity.TitleRatingEntity
 import com.popsta.watchit.data.local.entity.WatchLaterEntity
 import com.popsta.watchit.data.remote.model.AnimeDto
+import com.popsta.watchit.data.repository.CustomListRepository
 import com.popsta.watchit.data.repository.HiddenTitlesRepository
 import com.popsta.watchit.data.repository.ProfileRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import com.popsta.watchit.domain.model.AnimeCatalog
-import com.popsta.watchit.domain.model.StreamingService
+import com.popsta.watchit.data.repository.TitleArt
+import com.popsta.watchit.data.repository.TitleArtRepository
+import com.popsta.watchit.data.repository.TitleRatingRepository
 import com.popsta.watchit.data.settings.AppSettingsStore
 import com.popsta.watchit.data.settings.HomeRows
-import kotlinx.coroutines.flow.drop
+import com.popsta.watchit.domain.matching.TitleMatcher
+import com.popsta.watchit.domain.model.AnimeCatalog
+import com.popsta.watchit.domain.model.StreamingService
 import com.popsta.watchit.domain.model.WatchProgress
 import com.popsta.watchit.domain.repository.AnimeRepository
-import com.popsta.watchit.domain.repository.WatchProgressRepository
-import com.popsta.watchit.data.repository.CustomListRepository
-import com.popsta.watchit.data.repository.TitleRatingRepository
 import com.popsta.watchit.domain.repository.WatchLaterRepository
-import com.popsta.watchit.domain.matching.TitleMatcher
+import com.popsta.watchit.domain.repository.WatchProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
+import kotlinx.coroutines.withTimeoutOrNull
 
 enum class RailStyle {
     /** Big rank numerals beside posters, for a top-ten list. */
@@ -331,49 +332,65 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             if (showLoading) _uiState.value = HomeUiState.Loading
             val catalogs = coroutineScope {
-                AnimeCatalog.entries.associateWith { catalog -> async { repository.getCatalog(catalog, forceRefresh) } }
-                    .mapValues { (_, request) -> request.await().getOrDefault(emptyList()) }
+                val loading = async {
+                    AnimeCatalog.entries.associateWith { catalog -> async { repository.getCatalog(catalog, forceRefresh) } }
+                        .mapValues { (_, request) -> request.await().getOrDefault(emptyList()) }
+                }
+                // Lists that are not at hand at once have to come from TMDB. The ones from last time
+                // are shown until then, so opening the app doesn't wait on the network.
+                if (showLoading && withTimeoutOrNull(SAVED_FEED_AFTER_MS) { loading.join() } == null) {
+                    val saved = AnimeCatalog.entries.associateWith { catalog -> async { repository.getSavedCatalog(catalog) } }
+                        .mapValues { (_, request) -> request.await() }
+                    if (!loading.isCompleted && saved.getValue(AnimeCatalog.TRENDING).isNotEmpty()) {
+                        _uiState.value = feed(saved)
+                    }
+                }
+                loading.await()
             }
             if (catalogs.values.all { it.isEmpty() }) {
+                // Last time's lists are still better than an error page.
+                if (showLoading && _uiState.value is HomeUiState.Success) return@launch
                 _uiState.value = HomeUiState.Error(context.getString(R.string.st_could_not_catalog))
                 return@launch
             }
 
-            val trending = catalogs.getValue(AnimeCatalog.TRENDING)
-            val rails = listOf(
-                HomeRail("top10", context.getString(R.string.home_top10_week), RailStyle.RANKED, trending.take(10)),
-                HomeRail(
-                    "new-episodes",
-                    context.getString(R.string.home_new_episodes_week),
-                    RailStyle.LANDSCAPE,
-                    catalogs.getValue(AnimeCatalog.NEW_EPISODES).filter { it.backdropPath != null }
-                ),
-                HomeRail("popular-movies", context.getString(R.string.home_popular_movies), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.POPULAR_MOVIES)),
-                HomeRail("popular-series", context.getString(R.string.home_popular_series), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.POPULAR_SERIES)),
-                HomeRail("anime", context.getString(R.string.home_trending_anime), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.TRENDING_ANIME)),
-                HomeRail(
-                    "recent-anime-episodes",
-                    context.getString(R.string.home_recent_anime_episodes),
-                    RailStyle.LANDSCAPE,
-                    catalogs.getValue(AnimeCatalog.RECENT_ANIME_EPISODES).filter { it.backdropPath != null }
-                ),
-                HomeRail("top-rated", context.getString(R.string.home_critically_acclaimed), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.TOP_RATED_MOVIES)),
-                HomeRail("anime-movies", context.getString(R.string.home_anime_movies), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.ANIME_MOVIES))
-            ).filter { it.items.isNotEmpty() }
+            val fresh = feed(catalogs)
 
             // A refresh keeps the service rows on screen until their new copies arrive; a full
             // reload (a kids profile switch) drops them, since they were filtered for the old profile.
             val keptServiceRails = if (showLoading) emptyList() else {
                 (_uiState.value as? HomeUiState.Success)?.rails.orEmpty().filter { it.key.startsWith(SERVICE_RAIL_PREFIX) }
             }
-            val success = HomeUiState.Success(
-                hero = trending.filter { it.posterPath != null }.take(8),
-                rails = rails + keptServiceRails
-            )
-            _uiState.value = success
-            prefetchArtwork(success.hero, rails)
+            _uiState.value = fresh.copy(rails = fresh.rails + keptServiceRails)
+            prefetchArtwork(fresh.hero, fresh.rails)
             loadServiceRows(forceRefresh)
         }
+    }
+
+    /** Home as it looks with [catalogs]: the feature cards and the rows that have something in them. */
+    private fun feed(catalogs: Map<AnimeCatalog, List<AnimeDto>>): HomeUiState.Success {
+        val trending = catalogs.getValue(AnimeCatalog.TRENDING)
+        val rails = listOf(
+            HomeRail("top10", context.getString(R.string.home_top10_week), RailStyle.RANKED, trending.take(10)),
+            HomeRail(
+                "new-episodes",
+                context.getString(R.string.home_new_episodes_week),
+                RailStyle.LANDSCAPE,
+                catalogs.getValue(AnimeCatalog.NEW_EPISODES).filter { it.backdropPath != null }
+            ),
+            HomeRail("popular-movies", context.getString(R.string.home_popular_movies), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.POPULAR_MOVIES)),
+            HomeRail("popular-series", context.getString(R.string.home_popular_series), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.POPULAR_SERIES)),
+            HomeRail("anime", context.getString(R.string.home_trending_anime), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.TRENDING_ANIME)),
+            HomeRail(
+                "recent-anime-episodes",
+                context.getString(R.string.home_recent_anime_episodes),
+                RailStyle.LANDSCAPE,
+                catalogs.getValue(AnimeCatalog.RECENT_ANIME_EPISODES).filter { it.backdropPath != null }
+            ),
+            HomeRail("top-rated", context.getString(R.string.home_critically_acclaimed), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.TOP_RATED_MOVIES)),
+            HomeRail("anime-movies", context.getString(R.string.home_anime_movies), RailStyle.POSTER, catalogs.getValue(AnimeCatalog.ANIME_MOVIES))
+        ).filter { it.items.isNotEmpty() }
+        return HomeUiState.Success(hero = trending.filter { it.posterPath != null }.take(8), rails = rails)
     }
 
     /**
@@ -427,6 +444,9 @@ private val AnimeDto.homeMediaType: String get() = if (isMovie) "movie" else "tv
 
 /** Keys of the per-service rows, which load after the rest of Home. */
 private const val SERVICE_RAIL_PREFIX = HomeRows.SERVICE_PREFIX
+
+/** How long the lists may take before the saved ones are shown; stored ones answer well within it. */
+private const val SAVED_FEED_AFTER_MS = 250L
 
 /** Rails show 20 titles; the first screenfuls of each are worth having ready. */
 private const val PREFETCH_PER_RAIL = 12

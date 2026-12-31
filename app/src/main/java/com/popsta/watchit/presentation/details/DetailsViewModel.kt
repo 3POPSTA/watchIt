@@ -474,7 +474,8 @@ class DetailsViewModel @Inject constructor(
             title = details.name,
             season = representative.seasonNumber,
             episode = representative.episodeNumber,
-            year = details.date.take(4).toIntOrNull()
+            year = details.date.take(4).toIntOrNull(),
+            originalLanguage = details.originalLanguage
         )
         downloadOptionsJob = viewModelScope.launch {
             streamingRepository.resolveServers(identity).collect { progress ->

@@ -31,4 +31,10 @@ interface StreamingRepository {
 
     /** [server] actually played: its source is the one [resolveServers] asks first for this title. */
     fun rememberWorkingSource(identity: MediaIdentity, server: VideoServer)
+
+    /**
+     * The viewer picked [server] by hand and it played: when it speaks another language than the
+     * one in Settings, the rest of this title is looked for in that language too.
+     */
+    fun rememberChosenAudio(identity: MediaIdentity, server: VideoServer)
 }

@@ -6,7 +6,7 @@ Moved from CLAUDE.md. One heading per feature.
 
 - **Sources.** `ExtensionProviderRegistry` turns installed catalog entries into providers.
   `StreamingRepositoryImpl` resolves them in parallel, ranks with `ServerRanker`, and runs
-  `fallback` providers only when direct ones return nothing, or have found nothing after 8 s (or on
+  `fallback` providers only when direct ones return nothing, or have found nothing after 3 s (or on
   "Find more" / failover). Each provider gets 25 s, enforced by awaiting rather than by cancelling
   (OkHttp's blocking `execute()` ignores coroutine cancellation); the IMDb id lookup gets 8 s.
   Cancelled resolutions record nothing; five failures in a row skip a provider for two minutes.
@@ -23,6 +23,16 @@ Moved from CLAUDE.md. One heading per feature.
   once and the normal search runs for the rest (in order: up to the first other source with
   streams); with none, or no answer in 10 s, the normal search runs. Downloads and "Find more"
   search everything.
+  **Audio language.** `PlayerPreferences.audioLanguage` is English until another is picked ("Let each
+  video decide" is stored as `auto`). `SpokenLanguage.fit` sorts servers before quality does: the
+  wanted language, several tracks or an unnamed dub, the original voices, then dubs in other
+  languages. What a server speaks comes from its source, from release names (Stremio add-ons), or
+  from the extension's own `language` when it says nothing. Until a stream in the wanted language
+  (or a likely one) turns up, others are held back for 4 seconds; dubs in other languages alone
+  don't stop the fallbacks from being asked. Extensions made for another language (neither wanted nor
+  the title's own) are asked last, when nothing suits or on "Find more": they share the three hidden
+  WebViews with the web players. A `site-search` page must have a word of the title in its address. "In order" search keeps the user's order first. Picking
+  a source in another language by hand keeps that language for the title (`title_audio:`).
   That automatic search alone answers from `ResolvedStreamCache` (memory only, 10 minutes, keyed by
   episode plus a fingerprint of the installed sources, order and search mode) and only keeps complete
   searches that found something; `onPlaybackError` drops the episode's entry. No source documents
@@ -31,7 +41,11 @@ Moved from CLAUDE.md. One heading per feature.
   playable, dead (error status/page, empty) and no answer apart; `DeadStreamLinks` remembers dead
   links for 10 minutes and the player sorts them last (never drops them). The player probes its
   first automatic pick while it loads and skips it silently if dead; the next-episode warm-up
-  (last 5 minutes) probes the next episode's top 3. When the player screen closes before
+  (last 5 minutes) probes the next episode's top 3. An automatic pick that neither starts nor fails
+  is left behind (`PlayerViewModel.watchStart`): after 7 s with no video received, or 15 s when some
+  has arrived, the player moves to another server in the same language, and with none left asks the
+  backup sources. HDPlay links do this: the host accepts the request and sends nothing. It never
+  leaves a server the viewer picked. When the player screen closes before
   anything played, `PlaybackHandoff` carries the search on in the app scope, probes and starts
   servers through `PlaybackSession.playFromSearch` (failing over up to 4 times, waiting for the
   app to be in the foreground unless background playback is on), and the mini player shows a
@@ -51,7 +65,8 @@ Moved from CLAUDE.md. One heading per feature.
   `anipm-beta` (direct HLS on AniPM's CDN) and `anipm-default` (its Settlar embed in the WebView).
   Every server a source returns must be an http(s) link (`StreamUrlPolicy`, applied in
   `ExtensionStreamProvider`): Media3's DefaultDataSource would otherwise open `file:`/`content:`.
-  `stremio` (`StremioAddonProvider`): any Stremio add-on by base URL; direct-`url` streams only
+  `stremio` (`StremioAddonProvider`): any Stremio add-on by base URL; each link is checked first (8 s
+  in all, and 1.5 s without a new answer once one plays); direct-`url` streams only
   (no torrents/debrid). A pasted Stremio `manifest.json` becomes a one-add-on repository
   (`ExtensionIndexParser`), installed right away when it can play.
   `VideoServer` can carry a MIME hint (HLS for URLs without `.m3u8`) and the source's own intro/outro
@@ -233,7 +248,10 @@ Moved from CLAUDE.md. One heading per feature.
   person 1 day, ratings 7 days, external ids 30 days), and `StaleIfErrorInterceptor` answers from
   the cache, up to 30 days old, when TMDB is unreachable or returns 5xx/429. The `TmdbFresh` API
   (`ForceRefreshInterceptor`) revalidates first; pull to refresh, `EpisodeNotifier` and
-  `SmartDownloads` use it (`fresh = true`), and what it fetches refreshes the shared cache. Home's
+  `SmartDownloads` use it (`fresh = true`), and what it fetches refreshes the shared cache. When
+  Home's lists take over 250 ms, the ones stored last time (`TmdbSaved`, cache only) are shown until
+  the new ones arrive; not for kids profiles, whose filter may need TMDB. TMDB gets 12 requests at a
+  time and artwork 16. Home's
   built lists are also kept in memory for 3 h (`AnimeRepositoryImpl`); the old SharedPreferences copy
   is only read as an offline fallback and deleted after the next successful load. Artwork is Coil's
   disk cache in its default folder (`coil3_disk_cache`). The Cache size setting sizes both caches when

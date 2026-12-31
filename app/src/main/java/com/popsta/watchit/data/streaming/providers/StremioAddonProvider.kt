@@ -2,16 +2,22 @@ package com.popsta.watchit.data.streaming.providers
 
 import android.util.Log
 import com.popsta.watchit.data.streaming.BROWSER_USER_AGENT
+import com.popsta.watchit.data.streaming.SpokenLanguage
 import com.popsta.watchit.data.streaming.StreamProvider
 import com.popsta.watchit.data.subtitles.SavedSubtitleRepository
 import com.popsta.watchit.domain.model.MediaIdentity
 import com.popsta.watchit.domain.model.StreamQuality
 import com.popsta.watchit.domain.model.StreamSubtitle
 import com.popsta.watchit.domain.model.VideoServer
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReferenceArray
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -26,9 +32,6 @@ import kotlinx.serialization.json.contentOrNull
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.IOException
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReferenceArray
 
 /**
  * A Stremio add-on, spoken over its public HTTP protocol
@@ -120,21 +123,41 @@ class StremioAddonProvider(
      * For each release, the first mirror that answers like a video. Add-ons hand out links that are
      * already dead (expired signed URLs, hosts asking for a captcha, redirects to a 404); listing
      * those made the player fail over through them one by one. Releases are checked in parallel
-     * within [VERIFY_BUDGET_MS]; whatever hasn't answered by then is left out.
+     * within [VERIFY_BUDGET_MS]; whatever hasn't answered by then is left out. One dead link used to
+     * hold up all the others for its whole timeout, so once something plays, the rest only get
+     * [VERIFY_QUIET_MS] without a new answer.
      */
-    private suspend fun firstPlayableMirrors(releases: List<List<VideoServer>>): List<VideoServer> = coroutineScope {
+    private suspend fun firstPlayableMirrors(releases: List<List<VideoServer>>): List<VideoServer> {
         val playable = AtomicReferenceArray<VideoServer?>(releases.size)
         val gate = Semaphore(VERIFY_PARALLELISM)
-        withTimeoutOrNull(VERIFY_BUDGET_MS) {
-            releases.mapIndexed { index, mirrors ->
-                launch(Dispatchers.IO) {
+        val answers = Channel<Boolean>(Channel.UNLIMITED)
+        // Not a child of this call: a probe blocked on the network can't be cancelled, only left behind.
+        val probes = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            releases.forEachIndexed { index, mirrors ->
+                probes.launch {
                     gate.withPermit {
-                        playable.set(index, mirrors.firstOrNull { looksPlayable(it) })
+                        val found = mirrors.firstOrNull { looksPlayable(it) }
+                        playable.set(index, found)
+                        answers.send(found != null)
                     }
                 }
-            }.joinAll()
+            }
+            withTimeoutOrNull(VERIFY_BUDGET_MS) {
+                var anyPlays = false
+                repeat(releases.size) {
+                    val plays = if (anyPlays) {
+                        withTimeoutOrNull(VERIFY_QUIET_MS) { answers.receive() } ?: return@withTimeoutOrNull
+                    } else {
+                        answers.receive()
+                    }
+                    anyPlays = anyPlays || plays
+                }
+            }
+        } finally {
+            probes.cancel()
         }
-        List(releases.size) { playable.get(it) }.filterNotNull()
+        return List(releases.size) { playable.get(it) }.filterNotNull()
     }
 
     /** A 16-byte range request: video bytes (or an HLS playlist) rather than an error page. */
@@ -208,7 +231,9 @@ class StremioAddonProvider(
             url = url,
             quality = qualityOf(searchable),
             headers = mapOf("User-Agent" to BROWSER_USER_AGENT) + requestHeaders,
-            subtitles = subtitles
+            subtitles = subtitles,
+            audio = SpokenLanguage.audioIn(searchable),
+            languages = SpokenLanguage.named(searchable, title)
         )
         return Candidate(server, releaseKey)
     }
@@ -278,6 +303,7 @@ class StremioAddonProvider(
         const val MAX_LABEL_LENGTH = 110
         const val VERIFY_PARALLELISM = 8
         const val VERIFY_BUDGET_MS = 8_000L
+        const val VERIFY_QUIET_MS = 1_500L
         const val PROBE_TIMEOUT_MS = 4_000L
     }
 }

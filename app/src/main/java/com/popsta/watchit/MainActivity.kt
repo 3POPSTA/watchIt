@@ -7,44 +7,47 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.view.ViewCompat
+import androidx.lifecycle.lifecycleScope
+import com.popsta.watchit.data.settings.AppLocale
+import com.popsta.watchit.data.settings.AppSettingsStore
+import com.popsta.watchit.data.settings.ThemeMode
 import com.popsta.watchit.presentation.components.LocalIgnoreSafeAreas
 import com.popsta.watchit.presentation.components.applyAppWindowChrome
 import com.popsta.watchit.presentation.components.reassertHiddenBars
 import com.popsta.watchit.presentation.components.withoutCutout
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.Surface
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import com.popsta.watchit.presentation.navigation.AppNavigation
 import com.popsta.watchit.presentation.navigation.DeepLinkRequest
 import com.popsta.watchit.presentation.navigation.DeepLinks
-import com.popsta.watchit.presentation.tv.TvNavigation
-import com.popsta.watchit.presentation.tv.rememberTvMode
-import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import com.popsta.watchit.data.settings.AppSettingsStore
-import com.popsta.watchit.data.settings.AppLocale
-import com.popsta.watchit.data.settings.ThemeMode
 import com.popsta.watchit.presentation.player.session.PlaybackSession
 import com.popsta.watchit.presentation.shortcuts.AppShortcut
 import com.popsta.watchit.presentation.shortcuts.ShortcutRequest
+import com.popsta.watchit.presentation.tv.TvNavigation
+import com.popsta.watchit.presentation.tv.rememberTvMode
 import com.popsta.watchit.presentation.widget.ResumeRequest
 import com.popsta.watchit.ui.theme.WatchItTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @AndroidEntryPoint
@@ -108,7 +111,11 @@ class MainActivity : ComponentActivity() {
             )
         }
 
-        playbackSession.initCast()
+        // Cast loads its own module on the main thread; the first screen goes ahead of it.
+        lifecycleScope.launch {
+            delay(CAST_START_DELAY_MS)
+            playbackSession.initCast()
+        }
         AppShortcut.publish(this)
         // Only a fresh launch; a recreated activity already acted on its shortcut.
         if (savedInstanceState == null) handleLaunchIntent(intent)
@@ -210,6 +217,8 @@ class MainActivity : ComponentActivity() {
         return true
     }
 }
+
+private const val CAST_START_DELAY_MS = 1_200L
 
 /** Haptics turned off in Settings: feedback that does nothing. */
 private object NoHapticFeedback : HapticFeedback {

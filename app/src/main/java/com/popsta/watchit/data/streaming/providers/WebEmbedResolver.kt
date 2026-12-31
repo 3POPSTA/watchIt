@@ -17,39 +17,40 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.popsta.watchit.data.streaming.BROWSER_USER_AGENT
+import com.popsta.watchit.data.streaming.SpokenLanguage
 import com.popsta.watchit.data.streaming.StreamProvider
 import com.popsta.watchit.data.streaming.VIDKING_ORIGIN
+import com.popsta.watchit.data.streaming.hosters.HosterExtractors
 import com.popsta.watchit.data.streaming.isRemoteMediaUrl
+import com.popsta.watchit.domain.model.HLS_MIME_TYPE
 import com.popsta.watchit.domain.model.MediaIdentity
 import com.popsta.watchit.domain.model.StreamAudio
 import com.popsta.watchit.domain.model.StreamQuality
 import com.popsta.watchit.domain.model.StreamSubtitle
 import com.popsta.watchit.domain.model.VideoServer
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.ByteArrayInputStream
+import javax.inject.Inject
+import javax.inject.Named
+import javax.inject.Singleton
+import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import java.io.ByteArrayInputStream
-import javax.inject.Inject
-import javax.inject.Named
-import com.popsta.watchit.data.streaming.hosters.HosterExtractors
-import com.popsta.watchit.domain.model.HLS_MIME_TYPE
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import javax.inject.Singleton
-import kotlin.coroutines.resume
 
 /**
  * Describes one embeddable web player. URL templates accept `{tmdbId}`, `{imdbId}`, `{season}`
@@ -459,6 +460,7 @@ class WebEmbedResolver @Inject constructor(
             url = stream.url,
             quality = StreamQuality.parse(stream.quality),
             audio = StreamAudio.parse(stream.quality),
+            languages = SpokenLanguage.named(stream.quality.orEmpty()),
             headers = stream.headers,
             subtitles = subtitles,
             isDownloadable = !stream.url.substringBefore('?').endsWith(".mpd", ignoreCase = true)

@@ -15,7 +15,12 @@ object ServerChoice {
         val wantedLanguage = wanted.audioLanguage?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         val language = candidate.audioLanguage?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         val severalTracks = candidate.audio == StreamAudio.MULTI
+        val wantedCodes = SpokenLanguage.codes(wanted)
+        val codes = SpokenLanguage.codes(candidate)
         return when {
+            // One of them names several, or names them only in its description.
+            (wanted.languages.isNotEmpty() || candidate.languages.isNotEmpty()) && wantedCodes.isNotEmpty() && codes.isNotEmpty() ->
+                if (wantedCodes.any { it in codes }) SAME_AUDIO else if (severalTracks) MAYBE_SAME_AUDIO else OTHER_AUDIO
             wantedLanguage != null && language != null ->
                 if (wantedLanguage == language) SAME_AUDIO else if (severalTracks) MAYBE_SAME_AUDIO else OTHER_AUDIO
             wanted.audio.spoken() == candidate.audio.spoken() ->
