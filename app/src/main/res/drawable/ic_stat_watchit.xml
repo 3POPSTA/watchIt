@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark in one color, for the status bar and small places. Pure white on transparent, so it can be tinted. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:pivotX="0"
+        android:pivotY="0"
+        android:scaleX="0.36"
+        android:scaleY="0.36"
+        android:translateX="-7.44"
+        android:translateY="-7.44">
+        <path
+            android:pathData="M24.5,50.6 C32,38.4 42,31.5 54,31.5 C66,31.5 76,38.4 83.5,50.6 Q85.6,54 83.5,57.4 C76,69.6 66,76.5 54,76.5 C42,76.5 32,69.6 24.5,57.4 Q22.4,54 24.5,50.6 Z M54,37.5 A16.5,16.5 0 1,1 54,70.5 A16.5,16.5 0 1,1 54,37.5 Z"
+            android:fillType="evenOdd"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M48.6,47.2 Q48.6,44.2 51.2,45.7 L62.9,52.4 Q65.6,54 62.9,55.6 L51.2,62.3 Q48.6,63.8 48.6,60.8 Z"
+            android:fillColor="#FFFFFFFF" />
+    </group>
+</vector>
