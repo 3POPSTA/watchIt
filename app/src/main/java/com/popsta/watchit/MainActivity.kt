@@ -81,10 +81,9 @@ class MainActivity : ComponentActivity() {
             }
         )
 
-        // AMOLED's page is true black, so the window behind Compose must be black too; otherwise
-        // the charcoal DayNight surface shows through during the first frame and in transient
-        // gaps such as rotation. The setting only changes dark surfaces, so light themes keep
-        // their normal window color.
+        // The window opens dark, the default theme. A light theme needs a light one, and AMOLED a
+        // true black one; otherwise the dark page shows through during the first frame and in
+        // transient gaps such as rotation.
         val startsDark = when (appSettings.current.themeMode) {
             ThemeMode.LIGHT -> false
             ThemeMode.DARK -> true
@@ -94,7 +93,9 @@ class MainActivity : ComponentActivity() {
                 nightMode == android.content.res.Configuration.UI_MODE_NIGHT_YES
             }
         }
-        if (appSettings.current.amoledBlack && startsDark) {
+        if (!startsDark) {
+            window.setBackgroundDrawableResource(R.color.window_light)
+        } else if (appSettings.current.amoledBlack) {
             window.setBackgroundDrawable(
                 android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK)
             )

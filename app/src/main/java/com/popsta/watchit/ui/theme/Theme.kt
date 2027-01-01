@@ -45,7 +45,7 @@ fun WatchItTheme(
     }
 
     val view = LocalView.current
-    val overArtwork = StatusBarArtwork.claims > 0
+    val overArtwork = StatusBarArtwork.claims > 0 && !StatusBarArtwork.pagesLowered
     if (!view.isInEditMode) {
         SideEffect {
             // Bars stay transparent for edge-to-edge; only the icon appearance follows the

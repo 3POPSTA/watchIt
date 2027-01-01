@@ -139,6 +139,7 @@ import com.popsta.watchit.presentation.watch_later.WatchLaterScreen
 import com.popsta.watchit.presentation.welcome.WelcomeScreen
 import com.popsta.watchit.presentation.widget.ResumeRequest
 import com.popsta.watchit.ui.theme.ExpressiveShapes
+import com.popsta.watchit.ui.theme.StatusBarArtwork
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
@@ -409,6 +410,7 @@ fun AppNavigation(
             // Pages move down by the height of the offline message, so it never covers their buttons.
             // They keep clear of the status bar themselves.
             val showOffline = !isOnline && !isOnPlayer
+            SideEffect { StatusBarArtwork.pagesLowered = showOffline }
             var offlineHeight by remember { mutableIntStateOf(0) }
             val pageTop by animateDpAsState(
                 if (showOffline) with(LocalDensity.current) { offlineHeight.toDp() } else 0.dp,

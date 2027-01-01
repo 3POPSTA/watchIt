@@ -264,7 +264,8 @@ Moved from CLAUDE.md. One heading per feature.
 
 ## Settings
 
-- **Settings.** `AppSettingsStore` (SharedPreferences) holds theme, dynamic color
+- **Settings.** `AppSettingsStore` (SharedPreferences) holds theme
+  (dark unless changed; the launch window in `themes.xml` is dark to match), dynamic color
   (off by default, so the brand palette shows), Ignore safe areas
   (`WindowChrome`: bars hidden, cutout inset zeroed by a listener in `MainActivity`, re-hidden on
   window focus; the player restores it on leaving fullscreen), true-black dark theme
@@ -324,8 +325,9 @@ Moved from CLAUDE.md. One heading per feature.
   append below. Each is a movie + series `discover` with `with_watch_providers` (all of a service's
   regional provider ids), subscription titles only, in the device's country (`watch_region`, from
   the system locale rather than the app language; US when it has none). A service with nothing in
-  that region gets no row. On phones and tablets Home opens with framed feature cards to swipe
-  through (`HomeHero`), and `PickForMe` deals titles Home already loaded, using only posters that have arrived.
+  that region gets no row. On phones and tablets Home opens with feature cards as wide as
+  the screen, their pictures reaching behind the clock and the top bar (`HomeHero`). They go round, and turn
+  every 6 s unless touched, scrolled away, covered, or reduced motion or a screen reader is on. `PickForMe` deals titles Home already loaded, using only posters that have arrived.
 - **Near the end of a show.** `LeftToWatch` counts what is out and unseen from TMDB's season sizes and
   last aired episode, and Continue Watching says so at 3 episodes or 3 hours to go. A show that is
   still running says "caught up" instead of "finish". Specials, and shows that number episodes on

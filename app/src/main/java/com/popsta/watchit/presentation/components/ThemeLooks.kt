@@ -60,7 +60,7 @@ internal fun AppMark(size: Dp, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         // A launcher shows only the middle two thirds of the layer, so the rest is let run over the edge here too.
-        Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(size * 1.6f))
+        Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(size * 1.5f))
     }
 }
 

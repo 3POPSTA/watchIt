@@ -88,7 +88,7 @@ enum class CacheSize(val imageBytes: Long, val metadataBytes: Long, val streamBy
 private const val MB = 1024L * 1024L
 
 data class AppSettings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     /** Wallpaper colors instead of the brand palette (Android 12 and up). */
     val dynamicColor: Boolean = false,
     /** Dark theme with true-black surfaces, so OLED pixels can switch off. */

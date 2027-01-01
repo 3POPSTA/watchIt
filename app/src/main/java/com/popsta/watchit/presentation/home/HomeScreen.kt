@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
@@ -54,6 +53,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -99,8 +100,8 @@ import com.popsta.watchit.presentation.components.TitlePreviews
 import com.popsta.watchit.presentation.components.bottomContentPadding
 import com.popsta.watchit.presentation.components.buttonShapes
 import com.popsta.watchit.presentation.components.byWidth
-import com.popsta.watchit.presentation.components.isCompactWidth
 import com.popsta.watchit.presentation.components.squish
+import com.popsta.watchit.ui.theme.ArtworkBehindStatusBar
 import com.popsta.watchit.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.launch
 
@@ -166,7 +167,13 @@ fun HomeScreen(
             is HomeUiState.Error -> HomeError(onRetry = { viewModel.loadData() }, onOpenDownloads = onOpenDownloads)
 
             is HomeUiState.Success -> {
-                val pager = rememberPagerState { state.hero.size }
+                val pager = rememberHeroPager(state.hero.size)
+                // While the feature card is under the clock, the clock reads on its picture.
+                val heroReach = with(LocalDensity.current) { (featureHeight * 0.8f).roundToPx() }
+                val onHero by remember(heroReach, state.hero.isNotEmpty()) {
+                    derivedStateOf { state.hero.isNotEmpty() && listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < heroReach }
+                }
+                ArtworkBehindStatusBar(onHero && help == null)
                 val refresh = rememberPullToRefreshState()
                 PullToRefreshBox(
                     isRefreshing = state.isRefreshing,
@@ -187,16 +194,19 @@ fun HomeScreen(
                         // Clears the bar at the foot.
                         contentPadding = PaddingValues(bottom = bottomContentPadding)
                     ) {
-                        item(key = "top") { HomeTopBar(profile, onSettingsClick, onSwitchProfile, onKidsTap) }
-                        if (state.hero.isNotEmpty()) {
+                        if (state.hero.isEmpty()) {
+                            item(key = "top") { HomeTopBar(profile, onSettingsClick, onSwitchProfile, onKidsTap) }
+                        } else {
                             item(key = "hero") {
                                 HomeHero(
                                     items = state.hero,
                                     art = heroArt,
                                     pager = pager,
                                     progress = continueWatching,
+                                    moving = onHero && help == null,
                                     onOpen = open,
-                                    onPlay = { item, progress -> if (progress != null) onResume(progress) else onPlay(item.kind, item.id) }
+                                    onPlay = { item, progress -> if (progress != null) onResume(progress) else onPlay(item.kind, item.id) },
+                                    topBar = { HomeTopBar(profile, onSettingsClick, onSwitchProfile, onKidsTap) }
                                 )
                             }
                         }
@@ -246,7 +256,11 @@ fun HomeScreen(
                         }
                     }
                 }
-                StatusBarCover()
+                AnimatedVisibility(
+                    visible = !onHero,
+                    enter = fadeIn(ExpressiveMotion.finiteEffectsSpec()),
+                    exit = fadeOut(ExpressiveMotion.finiteEffectsSpec())
+                ) { StatusBarCover() }
                 AnimatedVisibility(
                     visible = help == HomeHelp.PICK,
                     enter = fadeIn(ExpressiveMotion.finiteEffectsSpec()) + scaleIn(ExpressiveMotion.finiteEffectsSpec(), initialScale = 0.94f),
@@ -556,13 +570,8 @@ internal fun genreName(id: Int): String? = when (id) {
 /** The shape of Home (name, feature card, a shelf) so nothing jumps when the real thing arrives. */
 @Composable
 private fun HomeSkeleton() {
-    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(Modifier.padding(start = 16.dp, top = 14.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            SkeletonBox(Modifier.size(36.dp), shape = ExpressiveShapes.small)
-            SkeletonBox(Modifier.padding(start = 10.dp).size(width = 104.dp, height = 24.dp), shape = ExpressiveShapes.extraSmall)
-        }
-        val feature = Modifier.padding(horizontal = FeatureEdge).fillMaxWidth()
-        SkeletonBox(if (isCompactWidth) feature.aspectRatio(0.78f) else feature.height(wideFeatureHeight), shape = ExpressiveShapes.extraLarge)
+    Column(modifier = Modifier.fillMaxSize()) {
+        SkeletonBox(Modifier.fillMaxWidth().height(featureHeight), shape = FeatureShape)
         SkeletonBox(
             modifier = Modifier.padding(start = 16.dp, top = 40.dp, bottom = 16.dp).size(width = 180.dp, height = 22.dp),
             shape = ExpressiveShapes.extraSmall

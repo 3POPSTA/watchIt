@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android TV home-screen banner (320x180). Deep teal stage with the launcher mark centered. -->
+<!-- Android TV home-screen banner (320x180). Black stage, like the icon, with the launcher mark centered. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <color android:color="#062B2A" />
+        <color android:color="#000000" />
     </item>
     <item
         android:drawable="@mipmap/ic_launcher"

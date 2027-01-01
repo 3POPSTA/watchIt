@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_background">#0A4740</color>
+    <color name="brand_background">#000000</color>
+    <!-- The window behind the app: the brand schemes' page colours (ColorSchemes.kt). -->
+    <color name="window_dark">#0A1010</color>
+    <color name="window_light">#F4FBFF</color>
 </resources>
