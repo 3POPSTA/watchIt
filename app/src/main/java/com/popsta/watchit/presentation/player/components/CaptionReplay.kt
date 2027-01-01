@@ -83,7 +83,8 @@ internal fun CaptionReplayPill(state: SubtitleLoadingState, onKeep: () -> Unit, 
                         else -> R.string.replay_on
                     }
                 ),
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.weight(1f, fill = false)
             )
             if (state != SubtitleLoadingState.ERROR) {
                 TextButton(onClick = onKeep) { Text(stringResource(R.string.replay_keep), fontWeight = FontWeight.Bold) }

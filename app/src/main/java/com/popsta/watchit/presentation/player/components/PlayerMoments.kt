@@ -314,7 +314,8 @@ internal fun UpNextTakeover(target: NextEpisodeTarget, sameSeason: Boolean, fall
                     onClick = onPlayNow,
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.weight(1f, fill = false)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

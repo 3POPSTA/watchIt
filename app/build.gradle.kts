@@ -29,8 +29,8 @@ android {
         applicationId = "com.popsta.watchit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1006
-        versionName = "1.6"
+        versionCode = 1007
+        versionName = "1.6.1"
 
         val localProperties = Properties()
         val localPropertiesFile = rootProject.file("local.properties")

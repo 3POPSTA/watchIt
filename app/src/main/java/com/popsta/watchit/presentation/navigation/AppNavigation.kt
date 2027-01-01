@@ -63,6 +63,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,6 +74,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -403,12 +406,21 @@ fun AppNavigation(
                     else Modifier
                 )
         ) {
+            // Pages move down by the height of the offline message, so it never covers their buttons.
+            // They keep clear of the status bar themselves.
+            val showOffline = !isOnline && !isOnPlayer
+            var offlineHeight by remember { mutableIntStateOf(0) }
+            val pageTop by animateDpAsState(
+                if (showOffline) with(LocalDensity.current) { offlineHeight.toDp() } else 0.dp,
+                ExpressiveMotion.effectsSpec(),
+                label = "Room for the offline message"
+            )
             SharedTransitionLayout {
             CompositionLocalProvider(LocalSharedTransition provides this) {
             NavHost(
                 navController = navController,
                 startDestination = startRoute,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().padding(top = pageTop.coerceAtLeast(0.dp)),
                 enterTransition = { with(NavTransitions) { enter(animatedNav, playerFromMini) } },
                 exitTransition = { with(NavTransitions) { exit(animatedNav, playerFromMini) } },
                 popEnterTransition = { with(NavTransitions) { popEnter(animatedNav) } },
@@ -748,18 +760,19 @@ fun AppNavigation(
 
             val onDownloads = currentDestination?.route == Screen.Downloads.route
             androidx.compose.animation.AnimatedVisibility(
-                visible = !isOnline && !isOnPlayer,
+                visible = showOffline,
                 enter = slideInVertically { -it } + fadeIn(),
                 exit = slideOutVertically { -it } + fadeOut(),
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                OfflineBanner(
-                    showDownloadsAction = !onDownloads,
-                    onOpenDownloads = { openTab(Screen.Downloads) }
-                )
+                Box(Modifier.onSizeChanged { offlineHeight = it.height }.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    OfflineBanner(
+                        showDownloadsAction = !onDownloads,
+                        onOpenDownloads = { openTab(Screen.Downloads) }
+                    )
+                }
             }
 
             // Offer a newer release as soon as the app opens; the update screen does the rest.
@@ -927,10 +940,15 @@ private fun OfflineBanner(showDownloadsAction: Boolean, onOpenDownloads: () -> U
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Icon(Icons.Default.CloudOff, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.offline_banner), style = MaterialTheme.typography.labelLarge)
+            // The message wraps when space is short, so the button keeps its full width.
+            Text(
+                stringResource(R.string.offline_banner),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp)
+            )
             if (showDownloadsAction) {
                 TextButton(onClick = onOpenDownloads) {
-                    Text(stringResource(R.string.nav_downloads), color = MaterialTheme.colorScheme.inversePrimary)
+                    Text(stringResource(R.string.nav_downloads), color = MaterialTheme.colorScheme.inversePrimary, maxLines = 1)
                 }
             } else {
                 Spacer(Modifier.size(width = 10.dp, height = 40.dp))

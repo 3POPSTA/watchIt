@@ -672,7 +672,10 @@ private fun SearchResults(
                                 text = it,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(end = 4.dp)
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                // Or a long value squeezes the setting's name into a sliver.
+                                modifier = Modifier.padding(end = 4.dp).widthIn(max = 150.dp)
                             )
                         }
                         Icon(

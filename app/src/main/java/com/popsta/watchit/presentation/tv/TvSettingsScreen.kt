@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -264,11 +265,11 @@ private fun SettingListItem(row: SettingRow, modifier: Modifier, onOpenChoice: (
                 // Display only: the row is the focus stop and OK on it flips the switch.
                 is SettingRow.Toggle -> Switch(checked = row.checked, onCheckedChange = null)
                 is SettingRow.Choice -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(row.value, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(row.value, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 320.dp))
                     Icon(Icons.Default.ChevronRight, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
                 is SettingRow.Action -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    row.trailing?.let { Text(it, maxLines = 1) }
+                    row.trailing?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 320.dp)) }
                     if (row.opensPage) Icon(Icons.Default.ChevronRight, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }

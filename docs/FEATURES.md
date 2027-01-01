@@ -239,6 +239,8 @@ Moved from CLAUDE.md. One heading per feature.
 - **Network.** `AppDns` (DNS-over-HTTPS, default AdGuard, chosen in Settings) backs every OkHttp
   client and Coil's image loader (`WatchItApp`), because some ISPs block TMDB at the DNS level.
   Media3 playback/downloads and WebView sources still use the system resolver.
+- **Offline message.** Shown at the top of every page but the player (`AppNavigation`). Pages move
+  down by its height while it is up, so it never covers their buttons.
 
 ## Caching
 
